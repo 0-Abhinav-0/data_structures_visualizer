@@ -6,11 +6,10 @@ it in a sandbox, records every step, and replays it, showing **what changes at
 each line**: cells written, cache hits, stack pushes, map inserts, call frames
 nesting and popping.
 
-> **Status: Phase 3 complete (all v1 structure renderers).** Array1D, Array2D
-> (with overlays), String, DP1D, DP2D, Stack, Queue, HashMap and HashSet each
-> have a dedicated animated renderer, verified in the browser against the real
-> Docker sandbox. Next: Phase 4 (animated call stack and backtracking path).
-> See [CHANGELOG.md](CHANGELOG.md) and [learn.txt](learn.txt).
+> **Status: Phase 4 complete (runtime views).** Every v1 structure has an
+> animated renderer, and the call stack and backtracking path views are live,
+> verified in the browser against the real Docker sandbox. Next: Phase 5
+> (polish). See [CHANGELOG.md](CHANGELOG.md) and [learn.txt](learn.txt).
 
 ## Reading the renderers
 
@@ -22,6 +21,12 @@ nesting and popping.
 | Queue | front on the left; pushes enter from the right, pops leave on the left in red |
 | Hash map / set | inserts fade in, updates flash (with the old value), erases fade out red, lookups outline the row or show "not found"; `std::map` keeps sorted order (**sorted** tag) |
 | Array 2D overlays | `visited` dims cells (from `vis`/`visited`/`seen`/`used` or a boolean grid itself); `window` brackets rows `[l..r]` (from `l/r`, `left/right`, `lo/hi`, `start/end`); `distance`/`parent`/`indegree` put a corner number from `dist`/`parent`/`indeg` (same shape, in scope or added to Watch) |
+
+| View | What you see |
+|---|---|
+| Call stack | main at the top, the running call at the bottom (accent); calls slide in, returns slide out and their value lands on the caller's card and line; **hover a card** to highlight its line, **click** to jump there; "only these functions" / "max depth" filter it, and hidden frames are counted |
+| Backtracking path | `[a] → [b] → [c]` chips; push slides in, pop flies out red, replace swaps in place |
+| Editor | `◀ ran` = line that caused what you see, `next` = line about to run, small ring = a caller waiting there, "got 70 from f" = a value just returned here |
 
 DP dependencies come from the trace itself: every dp cell a call reads, plus
 the cell each finished child call computed or hit, feeds the next cell that

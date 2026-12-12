@@ -323,5 +323,35 @@ export const EXAMPLES: Example[] = [
       "memory_mb": 256,
       "max_steps": 5000
     }
+  },
+  {
+    "id": "t13_n_queens",
+    "label": "Backtracking: 4 queens (call stack + path)",
+    "description": "Backtracking with in-place undo: path cells are replaced, solve() frames nest and return",
+    "std": "c++17",
+    "source": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, solutions = 0;\nvector<int> queens;  // queens[row] = column of the queen in that row, -1 = empty\n\nbool safe(int row, int col) {\n    for (int r = 0; r < row; r++) {\n        int c = queens[r];\n        if (c == col || abs(c - col) == row - r) return false;\n    }\n    return true;\n}\n\nvoid solve(int row) {\n    if (row == n) {\n        solutions++;\n        return;\n    }\n    for (int col = 0; col < n; col++) {\n        if (!safe(row, col)) continue;\n        queens[row] = col;  // place a queen\n        solve(row + 1);\n        queens[row] = -1;   // undo it (backtrack)\n    }\n}\n\nint main() {\n    cin >> n;\n    queens.assign(n, -1);\n    solve(0);\n    cout << solutions << endl;\n    return 0;\n}\n",
+    "stdin": "4\n",
+    "structures": [],
+    "views": [
+      {
+        "type": "call_stack",
+        "include": [
+          "main",
+          "solve"
+        ]
+      },
+      {
+        "type": "backtrack_path",
+        "hint_variable": "queens"
+      }
+    ],
+    "watch": [
+      "solutions"
+    ],
+    "limits": {
+      "time_ms": 2000,
+      "memory_mb": 256,
+      "max_steps": 5000
+    }
   }
 ] as Example[];

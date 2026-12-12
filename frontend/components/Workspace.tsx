@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CodeEditor } from "@/components/CodeEditor";
@@ -110,7 +111,10 @@ export function Workspace() {
       </div>
 
       <section className="min-h-0 min-w-0 overflow-y-auto" aria-label="Visualization">
-        <Visualization />
+        {/* honour the OS "reduce motion" setting for every animation */}
+        <MotionConfig reducedMotion="user">
+          <Visualization />
+        </MotionConfig>
       </section>
     </main>
   );

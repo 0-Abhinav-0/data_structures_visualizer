@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.4.0: Phase 4, call stack and backtracking path views (2026-12-12)
+
+### Added
+- **Call stack view**: one card per live call, `fn(args)` with matrices
+  summarised (`mat=[3×3]`), locals below and the current line. main is at the
+  top and the running call at the bottom (accent border). A call **slides in
+  from below**; a return **slides the card out** and its value **flies into
+  the caller's card** ("↵ f returned 70"). Changed arguments and locals flash
+  (`frame_update` included, e.g. a caller's by-reference `path`).
+- **Line per frame in the editor**: every caller's paused line gets a marker
+  (hover it: "waiting here for a call to return: f(day=2, …)"); the returned
+  value lands on the caller's line ("next · got 70 from f"). **Hovering a card
+  highlights its line; clicking scrolls the editor to it.**
+- **Include filter and max depth** for the call stack in the Input panel
+  ("only these functions", "max depth"). Hidden frames are counted in the
+  header ("1 not shown"); a visible call waiting on a hidden one reads "in
+  hidden call" instead of "running"; hidden calls' return values still show.
+- **Backtracking path view**: chips `[a] → [b] → [c]`; a push slides in from
+  the right, a pop flies the chip out in red, a replace swaps the chip in place
+  (old value leaves, new value enters); out of scope is said, not shown as an
+  empty path.
+- Example **4-Queens** (backtracking with in-place undo, include filter) +
+  acceptance tests.
+- All animations honour the OS "reduce motion" setting.
+
+### Changed (contract, additive)
+- `BacktrackPathSnapshot.in_scope?: boolean`: optional and backward
+  compatible. A path variable appearing or disappearing no longer produces
+  push/pop events.
+
+### Fixed
+- The UI dropped the call stack's `include` / `max_depth` from loaded examples
+  (it only stored on/off). Now stored, editable and sent; unit-tested for every
+  example.
+
+### Verified
+- Backend: 43 passed in Docker (now running from D:), 42 in local mode.
+- Frontend: type check, lint, 28 unit tests (views, store round-trip, analysis).
+- Browser: 18 Phase 4 checks (cards, returns, editor markers via Monaco's
+  decoration model, hover/click, path push/pop/replace, scope, include filter)
+  plus Phase 3 (21), flow, sync and layout suites; no console errors;
+  screenshots reviewed.
+- learn.txt #53–#59.
+
 ## 0.3.0: Phase 3, all v1 structure renderers (2026-12-12)
 
 Every v1 structure now has its own animated renderer, built in the spec's

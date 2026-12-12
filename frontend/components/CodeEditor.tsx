@@ -2,9 +2,10 @@
 
 import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
 import { Lock } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useTraceLab } from "@/lib/store";
+import { collectFrameNames, returnAtStep, shortValue, waitingLines } from "@/lib/views";
 
 const FONT_KEY = "tracelab.editorFontSize";
 const DEFAULT_FONT = 13;
@@ -67,16 +68,21 @@ export function CodeEditor() {
   const decoRef = useRef<ReturnType<MonacoEditor["createDecorationsCollection"]> | null>(null);
 
   const playing = useTraceLab((s) => s.playing);
+  const hoverLine = useTraceLab((s) => s.hoverLine);
+  const focusLine = useTraceLab((s) => s.focusLine);
   const [fontSize, setFontSize] = useState(DEFAULT_FONT);
   const [mounted, setMounted] = useState(false);
 
   const replaying = Boolean(trace && trace.steps.length);
   const locked = replaying || status === "running";
   // `next`: the line about to run. `ran`: the line whose effects the picture shows now.
-  const next = replaying ? trace!.steps[step]?.line : undefined;
-  const ran = replaying && step > 0 ? trace!.steps[step - 1]?.line : undefined;
+  const current = replaying ? trace!.steps[step] : undefined;
+  const previous = replaying && step > 0 ? trace!.steps[step - 1] : undefined;
+  const next = current?.line;
+  const ran = previous?.line;
   const lastStep = replaying ? trace!.steps.length - 1 : -1;
   const errorLine = error?.line && (!replaying || step === lastStep) ? error.line : undefined;
+  const frameNames = useMemo(() => (trace?.steps.length ? collectFrameNames(trace.steps) : new Map<number, string>()), [trace]);
 
   useEffect(() => {
     try {
@@ -141,8 +147,28 @@ export function CodeEditor() {
           range: new monaco.Range(next!, 1, next!, 1),
           options: { isWholeLine: true, className: "tl-line-next", glyphMarginClassName: "tl-glyph-next" },
         });
-        tag(next!, "   next", "tl-tag-next");
+        // a call just returned into this line: the value "lands" here
+        const ret = current ? returnAtStep(current, frameNames, previous) : null;
+        tag(next!, ret ? `   next · got ${shortValue(ret.value, 24)} from ${ret.fn}` : "   next", ret ? "tl-tag-ret" : "tl-tag-next");
       }
+    }
+    // callers waiting for a call to return (call stack view)
+    if (current?.views.call_stack) {
+      for (const [line, calls] of waitingLines(current)) {
+        if (!valid(line) || line === next || line === ran) continue;
+        decos.push({
+          range: new monaco.Range(line, 1, line, 1),
+          options: {
+            isWholeLine: true,
+            className: "tl-line-caller",
+            glyphMarginClassName: "tl-glyph-caller",
+            glyphMarginHoverMessage: { value: `waiting here for a call to return: ${calls.join(", ")}` },
+          },
+        });
+      }
+    }
+    if (valid(hoverLine ?? undefined)) {
+      decos.push({ range: new monaco.Range(hoverLine!, 1, hoverLine!, 1), options: { isWholeLine: true, className: "tl-line-hover" } });
     }
     if (valid(errorLine)) {
       decos.push({
@@ -154,7 +180,15 @@ export function CodeEditor() {
     const target = next ?? errorLine;
     // jump instantly while playing so the marker never trails the picture
     if (valid(target)) editor.revealLineInCenterIfOutsideViewport(target!, playing ? 1 : 0);
-  }, [ran, next, errorLine, playing, mounted]);
+  }, [current, previous, ran, next, errorLine, playing, mounted, hoverLine, frameNames]);
+
+  // a call stack card asked to show its line
+  useEffect(() => {
+    const editor = editorRef.current;
+    const model = editor?.getModel();
+    if (!editor || !model || !focusLine) return;
+    if (focusLine.line >= 1 && focusLine.line <= model.getLineCount()) editor.revealLineInCenter(focusLine.line, 0);
+  }, [focusLine]);
 
   return (
     <div className="relative h-full min-h-[240px] overflow-hidden rounded-md border border-border bg-[#09090b]">

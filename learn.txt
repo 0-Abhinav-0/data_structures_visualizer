@@ -579,6 +579,81 @@ PHASE 3: STRUCTURE RENDERERS
 
 
 ------------------------------------------------------------------------
+PHASE 4: CALL STACK + BACKTRACKING PATH VIEWS
+------------------------------------------------------------------------
+
+#53 The UI silently dropped the call stack's include filter
+  SYMPTOM  Browser check "hidden frames are counted" failed on 4-Queens:
+           safe() frames appeared although the example says
+           include: ["main", "solve"].
+  CAUSE    The store kept the call stack view as a single on/off boolean,
+           so include and max_depth (both in the spec's ViewHint) were never
+           sent, and there was no way to set them in the UI. An earlier
+           check had passed by luck: safe() had already returned at that
+           step.
+  FIX      Store, request and Input panel now carry "only these functions"
+           (chips) and "max depth". A unit test round-trips EVERY example's
+           views/watch/structures through buildRequest.
+  LESSON   When a UI simplifies a contract type (boolean vs object), test
+           that the full object survives the round trip. A pass at one
+           step can be luck; check the step where the feature matters.
+
+#54 "running" on a call that was actually waiting
+  SYMPTOM  Screenshot: with safe() hidden, the visible top card
+           solve(row=0) said "running · L21", but it was waiting for safe().
+  CAUSE    The last visible card was assumed to be the executing one.
+  FIX      A card is running only if it is paused on the step's own line;
+           otherwise the top card reads "in hidden call". Unit test on
+           every 4-Queens step plus a browser check.
+  LESSON   "Last shown" is not "innermost" once anything can be filtered.
+           Screenshot review catches wrong meanings that counts can't.
+
+#55 A browser check matched the wrong element (again)
+  SYMPTOM  "Pop flies out in red" failed with ghost = ["pop", "3"].
+  CAUSE    The red "pop" badge in the header also has a border-danger
+           class; the selector searched the whole panel. Same pattern as
+           #48.
+  FIX      Scope the selector to the chip row ([aria-label^="path"]).
+  LESSON   Scope selectors to the smallest container that holds the thing
+           under test, every time.
+
+#56 A missing path variable looked like an empty path
+  SYMPTOM  The backend sent path [] both when the variable didn't exist yet
+           and when it was empty; the UI would show "empty" for a variable
+           that wasn't there (against "never fake data").
+  FIX      Additive, optional contract field BacktrackPathSnapshot.in_scope.
+           Appearing or disappearing is not a push or pop, so no fake path
+           events. Contract, backend and UI updated together; tested.
+  LESSON   "Absent" and "empty" are different states; the data model has
+           to be able to say which.
+
+#57 A test assumed something that differs between platforms
+  SYMPTOM  test_t4_path_scope passed in Docker, failed in local mode:
+           "path in scope at the last step".
+  CAUSE    On Windows the final step lands on main's "}" after `path` was
+           destroyed, and it is correctly reported out of scope (#12). Linux
+           stops one fragment earlier.
+  FIX      Assert the meaningful property instead: out of scope before the
+           declaration, in scope at every step where the path changes.
+  LESSON   Test behaviour that matters, not incidental details of the last
+           step.
+
+#58 A first draft referenced a helper that didn't exist
+  SYMPTOM  While writing the "running" rule I added a condition calling
+           hiddenOuter(), which was never defined.
+  CAUSE    Over-engineering the rule mid-edit.
+  FIX      Caught on re-reading before compiling; replaced with the simple,
+           sufficient rule (line equality).
+  LESSON   Re-read each edit for undefined names and needless complexity
+           before running the checks.
+
+#59 Follow-up to #51: Docker's disk moved to D:
+  CHECK    docker_data.vhdx now lives in D:\prog_tools\docker\...; the old
+           file on C: is gone; the full Docker suite (43 tests) passes from
+           the new location; C: free went 7.5 → 10.3 GB.
+
+
+------------------------------------------------------------------------
 OPEN ITEMS / THINGS TO WATCH
 ------------------------------------------------------------------------
 - T2 uses a stand-in DP (Ninja's training) because the original
@@ -591,7 +666,7 @@ OPEN ITEMS / THINGS TO WATCH
   internet access. Bundling Monaco locally in Next 14 needs extra webpack
   work; revisit if offline use matters.
 - The UI end-to-end scripts (puppeteer: flow, sync, layout, Phase 3
-  renderers, 21 checks) live outside the repo; move them into the repo as
-  automated e2e tests in Phase 5.
+  renderers 21 checks, Phase 4 views 18 checks) live outside the repo;
+  move them into the repo as automated e2e tests in Phase 5.
 - Queue/stack items that are pairs display as [a,b]: a pair and a
   2-element vector look the same in the trace.

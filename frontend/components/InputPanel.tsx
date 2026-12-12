@@ -176,18 +176,30 @@ function StructureRowEditor({ row, index, disabled }: { row: StructureRow; index
   );
 }
 
-function WatchChips({ disabled }: { disabled: boolean }) {
-  const watch = useTraceLab((s) => s.watch);
-  const addWatch = useTraceLab((s) => s.addWatch);
-  const removeWatch = useTraceLab((s) => s.removeWatch);
+/** Name chips with an inline input (Enter, comma or space adds; Backspace removes the last). */
+function ChipsInput({
+  values,
+  onAdd,
+  onRemove,
+  placeholder,
+  label,
+  disabled,
+}: {
+  values: string[];
+  onAdd: (v: string) => void;
+  onRemove: (v: string) => void;
+  placeholder: string;
+  label: string;
+  disabled: boolean;
+}) {
   const [draft, setDraft] = useState("");
   return (
     <div className="flex min-h-8 flex-wrap items-center gap-1.5 rounded-md border border-border bg-bg px-1.5 py-1">
-      {watch.map((w) => (
+      {values.map((w) => (
         <span key={w} className="inline-flex items-center gap-1 rounded-[4px] bg-raised px-1.5 py-0.5 font-mono text-[12px]">
           {w}
           {!disabled && (
-            <button onClick={() => removeWatch(w)} className="text-subtle hover:text-fg" aria-label={`Remove ${w}`}>
+            <button onClick={() => onRemove(w)} className="text-subtle hover:text-fg" aria-label={`Remove ${w}`}>
               <X className="h-3 w-3" />
             </button>
           )}
@@ -200,23 +212,32 @@ function WatchChips({ disabled }: { disabled: boolean }) {
         onKeyDown={(e) => {
           if ((e.key === "Enter" || e.key === "," || e.key === " ") && draft.trim()) {
             e.preventDefault();
-            addWatch(draft);
+            onAdd(draft);
             setDraft("");
-          } else if (e.key === "Backspace" && !draft && watch.length) {
-            removeWatch(watch[watch.length - 1]);
+          } else if (e.key === "Backspace" && !draft && values.length) {
+            onRemove(values[values.length - 1]);
           }
         }}
         onBlur={() => {
           if (draft.trim()) {
-            addWatch(draft);
+            onAdd(draft);
             setDraft("");
           }
         }}
-        placeholder={watch.length ? "" : "variable, Enter to add"}
+        placeholder={values.length ? "" : placeholder}
         className="h-6 min-w-[8ch] flex-1 bg-transparent px-1 font-mono text-[12px] outline-none placeholder:text-subtle"
-        aria-label="Add watch variable"
+        aria-label={label}
       />
     </div>
+  );
+}
+
+function WatchChips({ disabled }: { disabled: boolean }) {
+  const watch = useTraceLab((s) => s.watch);
+  const addWatch = useTraceLab((s) => s.addWatch);
+  const removeWatch = useTraceLab((s) => s.removeWatch);
+  return (
+    <ChipsInput values={watch} onAdd={addWatch} onRemove={removeWatch} placeholder="variable, Enter to add" label="Add watch variable" disabled={disabled} />
   );
 }
 
@@ -235,10 +256,10 @@ export function InputPanel() {
 
   const summary = useMemo(() => {
     const parts = s.structures.filter((r) => r.hint_variable).map((r) => `${r.hint_variable}: ${r.type}`);
-    if (s.callStack) parts.push("call stack");
+    if (s.callStack) parts.push(s.callStackInclude.length ? `call stack (${s.callStackInclude.join(", ")})` : "call stack");
     if (s.backtrack) parts.push("backtrack path");
     return parts.join(" · ") || "no structures selected";
-  }, [s.structures, s.callStack, s.backtrack]);
+  }, [s.structures, s.callStack, s.callStackInclude, s.backtrack]);
 
   return (
     <Collapsible.Root open={open} onOpenChange={setOpen} className="shrink-0 rounded-md border border-border bg-panel">
@@ -302,6 +323,34 @@ export function InputPanel() {
               />
             )}
           </div>
+          {s.callStack && (
+            <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-md border border-border bg-bg/40 p-2">
+              <div className="min-w-0 space-y-1">
+                <span className="text-[11px] text-muted">only these functions (empty = all)</span>
+                <ChipsInput
+                  values={s.callStackInclude}
+                  onAdd={s.addCallStackInclude}
+                  onRemove={s.removeCallStackInclude}
+                  placeholder="e.g. solve, Enter to add"
+                  label="Call stack: only these functions"
+                  disabled={disabled}
+                />
+              </div>
+              <label className="space-y-1">
+                <span className="block text-[11px] text-muted">max depth</span>
+                <Input
+                  type="number"
+                  min={1}
+                  max={200}
+                  value={s.callStackMaxDepth}
+                  onChange={(e) => s.setCallStackMaxDepth(Number(e.target.value))}
+                  className="h-8 w-20 font-mono"
+                  disabled={disabled}
+                  aria-label="Call stack max depth"
+                />
+              </label>
+            </div>
+          )}
         </Field>
 
         <Field label="Watch" hint="extra variables to snapshot">

@@ -21,6 +21,7 @@ const LABELS = {
   t10_climb_stairs: "DP 1D: climbing stairs",
   t11_unique_paths: "DP 2D: unique paths (tabulation)",
   t12_char_freq: "Ordered map: character counts",
+  t13_n_queens: "Backtracking: 4 queens (call stack + path)",
 };
 // menu order: by test number, not alphabetically (t10 after t9)
 const num = (f) => Number(f.match(/^t(\d+)_/)[1]);

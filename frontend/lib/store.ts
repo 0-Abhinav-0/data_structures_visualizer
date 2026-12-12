@@ -25,6 +25,7 @@ export interface StructureRow extends StructureHint {
 
 export type RunStatus = "idle" | "running" | "ready" | "failed";
 
+const DEFAULT_MAX_DEPTH = 20;
 const DEFAULT_LIMITS: TraceLimits = { time_ms: 2000, memory_mb: 256, max_steps: 5000 };
 
 interface State {
@@ -35,6 +36,10 @@ interface State {
   std: "c++17" | "c++20";
   structures: StructureRow[];
   callStack: boolean;
+  /** CALL_STACK include filter (function names); empty = all */
+  callStackInclude: string[];
+  /** CALL_STACK max_depth (innermost frames kept) */
+  callStackMaxDepth: number;
   backtrack: boolean;
   backtrackVar: string;
   watch: string[];
@@ -50,8 +55,14 @@ interface State {
   step: number;
   playing: boolean;
   speedMs: number;
+  /** line highlighted from outside the editor (e.g. hovering a call stack card) */
+  hoverLine: number | null;
+  /** ask the editor to scroll to a line; nonce makes repeated requests fire */
+  focusLine: { line: number; nonce: number } | null;
 
   // ---- actions ----
+  setHoverLine: (line: number | null) => void;
+  requestFocusLine: (line: number) => void;
   loadExample: (ex: Example) => void;
   setSource: (s: string) => void;
   setStdin: (s: string) => void;
@@ -61,6 +72,9 @@ interface State {
   removeStructure: (id: string) => void;
   setPrimary: (id: string) => void;
   setCallStack: (on: boolean) => void;
+  addCallStackInclude: (name: string) => void;
+  removeCallStackInclude: (name: string) => void;
+  setCallStackMaxDepth: (n: number) => void;
   setBacktrack: (on: boolean) => void;
   setBacktrackVar: (name: string) => void;
   addWatch: (name: string) => void;
@@ -91,6 +105,8 @@ function fromExample(ex: Example) {
     std: ex.std,
     structures: rowsFrom(ex.structures),
     callStack: Boolean(cs),
+    callStackInclude: [...(cs?.include ?? [])],
+    callStackMaxDepth: cs?.max_depth ?? DEFAULT_MAX_DEPTH,
     backtrack: Boolean(bt),
     backtrackVar: bt?.hint_variable ?? "",
     watch: [...ex.watch],
@@ -113,6 +129,11 @@ export const useTraceLab = create<State>((set, get) => ({
   step: 0,
   playing: false,
   speedMs: 500,
+  hoverLine: null,
+  focusLine: null,
+
+  setHoverLine: (hoverLine) => set({ hoverLine }),
+  requestFocusLine: (line) => set((s) => ({ focusLine: { line, nonce: (s.focusLine?.nonce ?? 0) + 1 } })),
 
   loadExample: (ex) => {
     inflight?.abort();
@@ -137,6 +158,13 @@ export const useTraceLab = create<State>((set, get) => ({
     set((s) => ({ structures: s.structures.map((r) => ({ ...r, primary: r.id === id ? true : undefined })) })),
 
   setCallStack: (callStack) => set({ callStack }),
+  addCallStackInclude: (name) => {
+    const n = name.trim();
+    if (!n || !/^[A-Za-z_]\w*$/.test(n) || get().callStackInclude.includes(n)) return;
+    set((s) => ({ callStackInclude: [...s.callStackInclude, n] }));
+  },
+  removeCallStackInclude: (name) => set((s) => ({ callStackInclude: s.callStackInclude.filter((x) => x !== name) })),
+  setCallStackMaxDepth: (n) => set({ callStackMaxDepth: Math.max(1, Math.min(200, Math.round(n) || DEFAULT_MAX_DEPTH)) }),
   setBacktrack: (backtrack) => set({ backtrack }),
   setBacktrackVar: (backtrackVar) => set({ backtrackVar }),
   addWatch: (name) => {
@@ -178,7 +206,13 @@ export const useTraceLab = create<State>((set, get) => ({
       mode: r.mode,
     }));
     const views: ViewHint[] = [];
-    if (s.callStack) views.push({ type: ViewType.CALL_STACK });
+    if (s.callStack) {
+      views.push({
+        type: ViewType.CALL_STACK,
+        include: s.callStackInclude.length ? s.callStackInclude : undefined,
+        max_depth: s.callStackMaxDepth,
+      });
+    }
     if (s.backtrack) views.push({ type: ViewType.BACKTRACK_PATH, hint_variable: s.backtrackVar.trim() });
     return {
       language: "cpp",
@@ -222,7 +256,7 @@ export const useTraceLab = create<State>((set, get) => ({
 
   edit: () => {
     inflight?.abort();
-    set({ status: "idle", trace: null, error: null, step: 0, playing: false });
+    set({ status: "idle", trace: null, error: null, step: 0, playing: false, hoverLine: null, focusLine: null });
   },
 
   setStep: (n) => {

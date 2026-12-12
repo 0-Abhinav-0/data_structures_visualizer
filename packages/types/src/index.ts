@@ -141,6 +141,12 @@ export interface BacktrackPathSnapshot {
   depth: number;
   last_action: "push" | "pop" | "replace" | "none";
   changed_index?: number;
+  /**
+   * Added in 0.4.0 (optional, backward compatible): false when the path
+   * variable is not visible at this step, so the UI never shows a missing
+   * variable as an empty path.
+   */
+  in_scope?: boolean;
 }
 
 export type TraceEvent =

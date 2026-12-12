@@ -347,18 +347,20 @@ def build_steps(req: TraceRequest, raw_steps: list[dict]) -> list[dict]:
                 outer_first = [f for f in outer_first if f["fn_name"] in include]
             views["call_stack"] = {"frames": outer_first[-max_depth:], "depth": len(frames)}
         if bt_view and bt_view.hint_variable:
-            path = raw.get("paths", {}).get(bt_view.hint_variable)
-            path = path if isinstance(path, list) else ([] if path is None else list(path))
-            if prev_path is None:
+            raw_path = raw.get("paths", {}).get(bt_view.hint_variable)
+            in_scope = raw_path is not None
+            path = raw_path if isinstance(raw_path, list) else ([] if raw_path is None else list(raw_path))
+            if prev_path is None or not in_scope:
+                # appearing / disappearing is not a push or pop
                 pev, action, changed = [], "none", None
             else:
                 pev, action, changed = path_events(prev_path, path)
             events.extend(pev)
-            snap: dict[str, Any] = {"path": path, "depth": len(path), "last_action": action}
+            snap: dict[str, Any] = {"path": path, "depth": len(path), "last_action": action, "in_scope": in_scope}
             if changed is not None:
                 snap["changed_index"] = changed
             views["backtrack_path"] = snap
-            prev_path = path
+            prev_path = path if in_scope else None
 
         steps.append({
             "step": i,

@@ -12,10 +12,13 @@ import { KeyedView } from "@/components/renderers/Keyed";
 import { RawValue } from "@/components/renderers/RawValue";
 import { DP1D, StringView } from "@/components/renderers/Row1D";
 import { QueueView, StackView } from "@/components/renderers/Sequence";
+import { BacktrackPathView } from "@/components/views/BacktrackPathView";
+import { CallStackView } from "@/components/views/CallStackView";
 import { Badge } from "@/components/ui/badge";
 import { Panel } from "@/components/ui/panel";
 import { analyzeTrace, resolveOverlay, type TraceAnalysis } from "@/lib/analysis";
 import { describeStep } from "@/lib/describe";
+import { buildCallStackModel, buildPathModel, collectFrameNames } from "@/lib/views";
 import { useTraceLab } from "@/lib/store";
 import { cn, formatValue } from "@/lib/utils";
 
@@ -59,6 +62,7 @@ interface RenderCtx {
   prev?: TraceStep;
   stepIndex: number;
   analysis: TraceAnalysis;
+  frameNames: Map<number, string>;
 }
 
 function StructureBody({ state, ctx }: { state: StructureState; ctx: RenderCtx }) {
@@ -225,40 +229,16 @@ function OutputPanel({ step, prev }: { step: TraceStep; prev?: TraceStep }) {
   );
 }
 
-/** Minimal text views until the animated renderers of Phase 4. */
-function ViewsPreview({ step }: { step: TraceStep }) {
-  const cs = step.views.call_stack;
-  const bt = step.views.backtrack_path;
+/** Runtime views (Phase 4): animated call stack and backtracking path. */
+function RuntimeViews({ ctx, pathName }: { ctx: RenderCtx; pathName: string }) {
+  const { step, prev, stepIndex, frameNames } = ctx;
+  const cs = buildCallStackModel(step, prev, frameNames);
+  const bt = buildPathModel(step);
   if (!cs && !bt) return null;
   return (
-    <div className="grid gap-3 xl:grid-cols-2">
-      {cs && (
-        <Panel title="Call stack" meta={<span className="font-mono text-[11px] text-subtle">depth {cs.depth}</span>}>
-          <ol className="flex flex-col-reverse gap-1">
-            {cs.frames.map((f, i) => (
-              <li
-                key={f.frame_id}
-                className={cn(
-                  "truncate rounded-md border px-2 py-1 font-mono text-[12px]",
-                  i === cs.frames.length - 1 ? "border-accent/60 text-fg" : "border-border text-muted",
-                )}
-              >
-                {f.fn_name}({Object.entries(f.args).map(([k, v]) => `${k}=${formatValue(v, 16)}`).join(", ")})
-                <span className="ml-2 text-subtle">L{f.line}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-2 text-[11px] text-subtle">Animated call stack arrives in Phase 4.</p>
-        </Panel>
-      )}
-      {bt && (
-        <Panel title="Backtracking path" meta={<span className="font-mono text-[11px] text-subtle">depth {bt.depth}</span>}>
-          <p className="font-mono text-[13px]">
-            {bt.path.length ? bt.path.map((v) => `[${formatValue(v, 12)}]`).join(" → ") : <span className="text-subtle">empty</span>}
-          </p>
-          <p className="mt-2 text-[11px] text-subtle">Animated path chips arrive in Phase 4.</p>
-        </Panel>
-      )}
+    <div className={cn("grid gap-3", cs && bt && "xl:grid-cols-2")}>
+      {cs && <CallStackView model={cs} stepKey={stepIndex} />}
+      {bt && <BacktrackPathView model={bt} name={pathName} stepKey={stepIndex} />}
     </div>
   );
 }
@@ -336,6 +316,9 @@ export function Visualization() {
   const stepIndex = useTraceLab((s) => s.step);
   // history-derived annotations (DP arrows, stable ids, row order), once per trace
   const analysis = useMemo(() => (trace?.steps.length ? analyzeTrace(trace.steps) : null), [trace]);
+  const frameNames = useMemo(() => (trace?.steps.length ? collectFrameNames(trace.steps) : new Map<number, string>()), [trace]);
+  // the path variable is fixed while replaying (inputs are locked)
+  const backtrackVar = useTraceLab((s) => s.backtrackVar);
 
   if (status === "running") return <Running />;
   if (!trace || !trace.steps.length || !analysis) {
@@ -353,7 +336,7 @@ export function Visualization() {
   const primaryState = states.find((s) => s.flags?.primary) ?? states[0];
   const secondary = states.filter((s) => s !== primaryState);
   const hinted = new Set(Object.keys(step.structures));
-  const ctx: RenderCtx = { step, prev, stepIndex, analysis };
+  const ctx: RenderCtx = { step, prev, stepIndex, analysis, frameNames };
 
   return (
     <div className="space-y-3">
@@ -367,7 +350,7 @@ export function Visualization() {
           ))}
         </div>
       )}
-      <ViewsPreview step={step} />
+      <RuntimeViews ctx={ctx} pathName={backtrackVar} />
       <VariablesPanel step={step} hinted={hinted} stepKey={stepIndex} />
       <OutputPanel step={step} prev={prev} />
     </div>

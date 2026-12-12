@@ -1,0 +1,9 @@
+{
+  "description": "Backtracking with in-place undo: path cells are replaced, solve() frames nest and return",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t13_n_queens.cpp", "stdin": "4\n",
+  "structures": [],
+  "views": [{"type": "call_stack", "include": ["main", "solve"]}, {"type": "backtrack_path", "hint_variable": "queens"}],
+  "watch": ["solutions"],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

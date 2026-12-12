@@ -163,6 +163,35 @@ def test_t12_ordered_map():
     assert final_value(r, "word") == "banana"
 
 
+def test_t13_n_queens_views():
+    status, r = trace("t13_n_queens")
+    assert status == 200 and "error" not in r, r.get("error")
+    assert r["program_stdout"] == "2\n"  # 4-queens has 2 solutions
+    replaces = events(r, "path_replace")
+    assert replaces and all(isinstance(e["index"], int) for e in replaces)
+    placed = [e for e in replaces if e["old"] == -1]
+    undone = [e for e in replaces if e["new"] == -1]
+    assert placed and undone  # every placement is undone again by backtracking
+    assert r["steps"][-1]["views"]["backtrack_path"]["path"] == [-1, -1, -1, -1]
+    assert all(s["views"]["backtrack_path"]["in_scope"] for s in r["steps"])  # global: always visible
+    # include filter: only main/solve cards, but depth counts the hidden safe() calls
+    shown = {f["fn_name"] for s in r["steps"] for f in s["views"]["call_stack"]["frames"]}
+    assert shown == {"main", "solve"}
+    assert any(s["views"]["call_stack"]["depth"] > len(s["views"]["call_stack"]["frames"]) for s in r["steps"])
+    # safe() returns are still reported
+    assert {e["return_value"] for e in events(r, "frame_pop")} >= {True, False}
+
+
+def test_t4_path_scope():
+    status, r = trace("t4_subsets")
+    bt = [s["views"]["backtrack_path"] for s in r["steps"]]
+    assert bt[0]["in_scope"] is False  # `path` is declared later in main
+    # in scope wherever it changes (the very last step may be after its destructor ran,
+    # which is correctly reported as out of scope, see learn.txt #12)
+    changing = [s for s in r["steps"] if any(e["kind"].startswith("path_") for e in s["events"])]
+    assert changing and all(s["views"]["backtrack_path"]["in_scope"] for s in changing)
+
+
 def test_t7_timeout_truncates():
     status, r = trace("t7_timeout")
     assert status == 200

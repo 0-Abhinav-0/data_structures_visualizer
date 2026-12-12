@@ -84,6 +84,26 @@ def test_dp_cache_hit_and_frames():
     assert [f["frame_id"] for f in steps[2]["views"]["call_stack"]["frames"]] == [0, 2]
 
 
+def test_backtrack_path_reports_scope_and_never_fakes_pops():
+    from app.schema import ViewHint, ViewType
+
+    r = req(views=[ViewHint(type=ViewType.BACKTRACK_PATH, hint_variable="path")])
+    raws = [
+        raw(1, [frame(0)], paths={"path": None}),  # not declared yet
+        raw(2, [frame(0)], paths={"path": []}),
+        raw(3, [frame(0)], paths={"path": [1]}),
+        raw(4, [frame(0)], paths={"path": None}),  # left scope: no pop events
+        raw(5, [frame(0)], paths={"path": [7]}),  # back in scope: no push events
+        raw(6, [frame(0)], paths={"path": [9]}),
+    ]
+    steps = build_steps(r, raws)
+    bt = [s["views"]["backtrack_path"] for s in steps]
+    assert [b["in_scope"] for b in bt] == [False, True, True, False, True, True]
+    path_events_per_step = [[e["kind"] for e in s["events"] if e["kind"].startswith("path_")] for s in steps]
+    assert path_events_per_step == [[], [], ["path_push"], [], [], ["path_replace"]]
+    assert bt[5]["last_action"] == "replace" and bt[5]["changed_index"] == 0
+
+
 def test_collapse_drops_identical_fragments():
     raws = [raw(6, [frame(0, i=0)]), raw(6, [frame(0, i=0)]), raw(6, [frame(0, i=1)])]
     assert len(build_steps(req(), raws)) == 2
