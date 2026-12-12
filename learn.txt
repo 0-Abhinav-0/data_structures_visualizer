@@ -1,0 +1,266 @@
+TraceLab: problems and errors log
+================================
+
+A running log of every difficulty hit while building TraceLab, with the
+symptom, the cause, the fix, and the lesson. New entries go at the bottom.
+
+Format:
+  SYMPTOM  what we saw
+  CAUSE    why it happened
+  FIX      what we changed
+  LESSON   what to remember next time
+
+
+------------------------------------------------------------------------
+PHASE 0: SETUP (2026-12-12)
+------------------------------------------------------------------------
+
+#1  Project folder and GitHub repo were both empty
+  SYMPTOM  Asked to "push updates", but there was no code and the remote
+           had no commits. A sibling folder (dsa-visualizer) had an older,
+           unrelated project.
+  CAUSE    The project hadn't been started yet.
+  FIX      Asked before pushing anything. Never pushed the sibling project.
+  LESSON   Check what is actually on disk and on the remote before
+           acting. Pushing is public and hard to undo, so confirm the
+           target first.
+
+#2  No Docker on the machine
+  SYMPTOM  `docker: command not found`; WSL had no Linux distro installed.
+  CAUSE    Docker had never been installed.
+  FIX      Phase 1 was built and tested with a local "dev only" executor
+           that runs the same driver code without isolation. Docker was
+           installed later (see #19) and the sandbox verified.
+  LESSON   Keep one code path (driver.py) shared by local mode and Docker
+           so local tests still mean something. Never make the unsafe
+           mode the default.
+
+#3  gdb needs Python support and STL pretty printers
+  SYMPTOM  With `gdb -nx`, vector/map/stack values had no visualizer
+           (printed as raw structs).
+  CAUSE    libstdc++ pretty printers load through gdb's init files; -nx
+           skips them.
+  FIX      Run gdb without -nx, so the system init loads the printers
+           (MSYS2 and Debian both auto-load them).
+  LESSON   Check the debugger's capabilities (Python version, printers)
+           with a tiny script before designing around them.
+
+
+------------------------------------------------------------------------
+PHASE 1: THE TRACER
+------------------------------------------------------------------------
+
+#4  gdb rejected a skip pattern containing a space
+  SYMPTOM  Tracer crashed immediately: "error: Invalid argument: new".
+  CAUSE    `skip -rfu ^operator new` was split at the space; gdb read
+           "new" as a separate argument.
+  FIX      Use `^operator.new` (regex dot instead of a space).
+  LESSON   gdb command arguments are whitespace-split. Avoid spaces in
+           patterns, or escape them.
+
+#5  gdb `step` does not stop in the caller after a return
+  SYMPTOM  After f(1) returned, the next stop was already inside f(0) at
+           the same depth, so the two looked like one frame.
+  CAUSE    `step` returns to the caller mid-line and keeps going until a
+           new line starts, which here was the next call's first line.
+  FIX      Count real calls with internal breakpoints on every user
+           function's entry (stop() returns False, so execution never
+           pauses there). Each call gets a new frame_id.
+  LESSON   Stack depth and stack address can't identify a recursive
+           call: the same slot is reused. Count entries instead.
+
+#6  Return values were not available
+  SYMPTOM  frame_pop had no return value; reading the rax register is
+           a guess (destructors can overwrite it).
+  CAUSE    `step` never stops at the exact moment of return.
+  FIX      A gdb FinishBreakpoint per frame captures the real typed
+           return value, then lets execution continue.
+  LESSON   Prefer the debugger's typed APIs over register guessing.
+
+#7  One-line loops ran as a single step (T1 failed)
+  SYMPTOM  `for (int i = 0; i < 3; i++) arr[i] *= 2;` jumped straight
+           from 2,4,6 to 4,8,12.
+  CAUSE    gdb `step` only stops when the LINE NUMBER changes. The whole
+           loop is on one line.
+  FIX      Stopped using `step`. Put breakpoints on every statement
+           address of main.cpp and use `continue` between them.
+  LESSON   "Line-by-line" isn't fine-grained enough for DSA code;
+           statement fragments are what's needed.
+
+#8  gdb hides same-line statement entries
+  SYMPTOM  Even with breakpoints from gdb's line table, line 6 had only
+           2 entries, while the compiled program had 6.
+  CAUSE    gdb merges consecutive same-line entries, both in Python's
+           linetable() and in `maint info line-table`.
+  FIX      The driver reads the raw DWARF table with
+           `objdump --dwarf=decodedline` (is_stmt entries only), passes
+           the addresses to the tracer, and the tracer shifts them by
+           where `main` actually loaded in memory (needed when the
+           program loads at a random address).
+  LESSON   When a tool hides data, go one level lower (raw DWARF via
+           binutils). Always account for where the program actually
+           loads in memory.
+
+#9  Extra stops produced noise
+  SYMPTOM  Several consecutive steps on the same line with nothing
+           changed.
+  CAUSE    A statement can have several fragments, and some change no
+           visible state.
+  FIX      postprocess.collapse() drops a stop when line, frames, locals,
+           structures and stdout are all identical to the previous one
+           (never when a frame popped or a signal fired).
+  LESSON   Record everything in the tracer; filter in one place
+           afterwards.
+
+#10 Garbage values before a vector finished constructing
+  SYMPTOM  dp showed [[241151248, 32761, ...]] on its declaration line.
+  CAUSE    The second fragment of `vector<vector<int>> dp(n, ...)` runs
+           before the constructor finishes, so the memory is still
+           random.
+  FIX      A class-type local is visible only after execution has left
+           its declaration line at least once.
+  LESSON   "Declared" doesn't mean "initialised". Never show memory you
+           can't vouch for.
+
+#11 Garbage scalar mid-line: int need = ...
+  SYMPTOM  need=32761, then need=7, which produced a fake var_write event.
+  CAUSE    Same as #10, but for an int with an initialiser.
+  FIX      Mid-line visibility only for scalars declared in a `for (...)`
+           header (its init fragment runs first). Everything else waits
+           until its line completes.
+  LESSON   Edge cases come in families. When fixing one, check its
+           siblings.
+
+#12 Freed memory shown after destruction (T2 failed: IndexError)
+  SYMPTOM  dp turned into garbage on the last steps of maximumPoints().
+  CAUSE    Destructors run on scope exit. g++ attributed the destructor
+           to the `return` line, and the order was: `return` line, then
+           the closing `}`, then a fragment of the `return` line again
+           (after the destructor had run).
+  FIX      Three rules: a further fragment on a `return` line, or on the
+           closing `}` of the object's block, means it may be destroyed;
+           and once a frame has stopped on its function's closing `}`,
+           its class objects count as destroyed.
+  LESSON   Compiler line attribution isn't intuitive. Inspect the actual
+           stop sequence instead of assuming source order. Showing "not
+           in scope" one step early is better than showing freed memory.
+
+#13 Hinted structures reported twice
+  SYMPTOM  Changing arr produced both a var_write for "arr" and
+           structure_write events per cell.
+  CAUSE    Locals and hinted structures were diffed independently.
+  FIX      Skip var_write for names that are hinted structures.
+  LESSON   Each change should have exactly one owner event.
+
+#14 Windows line endings in stdout
+  SYMPTOM  stdout_so_far was "2\r\n" on Windows.
+  CAUSE    Windows text mode.
+  FIX      Normalise \r\n to \n in postprocess.
+  LESSON   Normalise platform differences at the boundary.
+
+#15 Wrong step count in the time-limit message
+  SYMPTOM  T7 said "first 300 traced steps", but fewer were returned.
+  CAUSE    The message used the raw stop count from before collapse (#9).
+  FIX      Use the final returned step count.
+  LESSON   User-facing numbers must come from what the user actually
+           receives.
+
+#16 A test expectation was wrong, not the code
+  SYMPTOM  API test expected dp == [0,4,0] on the very last step; it was
+           None.
+  CAUSE    On the last step dp has been destroyed, so None is correct.
+  FIX      The test now checks the last in-scope value, and that no
+           garbage appears.
+  LESSON   When a test fails, first ask whether the expectation is right.
+
+#17 Shell paths vs Windows Python paths
+  SYMPTOM  FileNotFoundError: '\tmp\tmp.xxx\escape.json'
+  CAUSE    Git Bash's /tmp isn't a real Windows path; Windows Python
+           can't open it.
+  FIX      Use real Windows paths (e.g. C:/Users/.../Temp/...) for files
+           handed to Windows programs.
+  LESSON   Mixed shells on Windows (Git Bash, PowerShell, Windows Python)
+           see different filesystems.
+
+#18 An unrelated file was pushed by accident
+  SYMPTOM  versions.txt (an older StructureType draft) ended up in the
+           first commit.
+  CAUSE    `git add -A` stages everything in the folder, including files
+           created by someone else.
+  FIX      Later commits stage only named files.
+  LESSON   Always read `git status` before committing; stage explicitly.
+
+
+------------------------------------------------------------------------
+DOCKER SANDBOX VERIFICATION
+------------------------------------------------------------------------
+
+#19 Installing Docker on Windows: which options?
+  SYMPTOM  Installer asked Per-user vs All-users, Docker VMM vs WSL 2.
+  CAUSE    Docker on Windows always runs containers in a hidden Linux VM;
+           the options only pick how that VM is created.
+  FIX      Per-user + WSL 2 (no admin needed; works with WSL tools).
+  LESSON   "I have Windows" is fine: WSL 2 is a Windows feature, and the
+           sandbox is a Linux container either way.
+
+#20 docker not found right after installing
+  SYMPTOM  `docker: command not found` in an existing terminal.
+  CAUSE    The terminal was opened before the install, so its PATH was
+           stale.
+  FIX      Open a new terminal, or add
+           C:\Users\<you>\AppData\Local\Programs\DockerDesktop\resources\bin
+           to PATH.
+  LESSON   Installs update PATH only for newly started shells.
+
+#21 docker found, but "failed to connect to the docker API"
+  SYMPTOM  open //./pipe/docker_engine: The system cannot find the file.
+  CAUSE    The Docker engine wasn't running.
+  FIX      Start the Docker Desktop app and wait for "Engine running".
+  LESSON   docker.exe is only a client; the engine must be running.
+
+#22 Fork-happy program hung the whole sandbox
+  SYMPTOM  Escape test returned 503 "sandbox timed out and was killed"
+           after about 80 s.
+  CAUSE    The program forked children that call pause() forever. They
+           inherited the stdout pipe, so the driver's communicate()
+           waited for end-of-output that never came, even after the
+           parent was killed.
+  FIX      The untraced run writes stdout/stderr to FILES (no
+           end-of-output dependency) and kills the whole process group
+           (os.killpg).
+  LESSON   Untrusted programs can outlive their parent process. Never
+           depend on pipe EOF from them, and always kill the whole
+           process tree.
+
+#23 Zombie processes starved the traced run
+  SYMPTOM  "Tracer failed: vfork: Resource temporarily unavailable".
+  CAUSE    Killed children became zombies. In a container, PID 1 must
+           reap orphans, and PID 1 was the Python driver, which doesn't.
+           The zombies kept counting toward --pids-limit 64, so gdb
+           couldn't start the traced run.
+  FIX      `docker run --init` (a tiny init process as PID 1 that reaps
+           zombies).
+  LESSON   Any container that runs other processes needs a real init as
+           PID 1. Resource limits count dead-but-unreaped processes too.
+
+#24 Some bugs only appear in the real sandbox
+  SYMPTOM  All 32 tests passed in local mode and on the first Docker run,
+           yet #22 and #23 existed.
+  CAUSE    The tests didn't try hostile programs, and local mode (no pid
+           limit, no PID-1 behaviour) can't reproduce them.
+  FIX      Added tests/test_sandbox.py: escape attempts (root, file
+           writes, network, fork bomb) and a memory bomb, run against
+           Docker.
+  LESSON   Test the security boundary with adversarial programs, not
+           just correct ones.
+
+
+------------------------------------------------------------------------
+OPEN ITEMS / THINGS TO WATCH
+------------------------------------------------------------------------
+- T2 uses a stand-in DP (Ninja's training) because the original
+  maximumPoints code was never provided.
+- Docker's default seccomp profile is used; a tighter custom allowlist
+  is planned, and it must still allow ptrace for gdb.
+- Memo "cache hit" assumes -1 means "not computed". Other sentinels
+  (INT_MIN, 1e9) are not detected yet.

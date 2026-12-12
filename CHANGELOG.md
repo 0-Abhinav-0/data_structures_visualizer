@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `learn.txt`: a log of every difficulty and error hit while building TraceLab
+  (24 entries so far), each with symptom, cause, fix and lesson.
+
 ## 0.1.1: Docker sandbox verified (2026-12-12)
 
 The Docker sandbox now runs end to end. With `TRACELAB_EXECUTOR=docker`,
