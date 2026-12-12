@@ -4,7 +4,14 @@
 
 ### Added
 - `learn.txt`: a log of every difficulty and error hit while building TraceLab
-  (24 entries so far), each with symptom, cause, fix and lesson.
+  (25 entries so far), each with symptom, cause, fix and lesson.
+
+### Fixed
+- `/api/trace` returned 503 "[WinError 2]" when the server was started from a
+  terminal opened before Docker was installed. The executor now finds
+  `docker.exe` in Docker Desktop's install folders (or `TRACELAB_DOCKER`), and
+  gives clear messages when Docker is missing, the engine is stopped, or the
+  sandbox image isn't built.
 
 ## 0.1.1: Docker sandbox verified (2026-12-12)
 

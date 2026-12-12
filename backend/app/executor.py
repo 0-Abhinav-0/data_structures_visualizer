@@ -90,7 +90,7 @@ class DockerExecutor:
     def command(self, job_dir: Path, name: str, memory_mb: int, mode: str) -> list[str]:
         mem = f"{max(memory_mb, 128) + 128}m"  # gdb itself needs headroom above the program limit
         return [
-            "docker", "run", "--rm", "-i", "--name", name,
+            find_docker(), "run", "--rm", "-i", "--name", name,
             "--init",  # PID 1 reaps zombies, else killed fork children eat the pids limit
             "--network", "none",
             "--read-only", "--tmpfs", "/tmp:rw,exec,nosuid,nodev,size=64m",
@@ -111,13 +111,51 @@ class DockerExecutor:
             p = subprocess.run(self.command(job_dir, name, job.limits["memory_mb"], mode),
                                capture_output=True, timeout=TRACE_WALL_MS / 1000 + 60)
             if p.returncode != 0 and not p.stdout:
-                raise ExecutorError("sandbox failed: " + p.stderr.decode("utf-8", "replace")[-500:])
+                err = p.stderr.decode("utf-8", "replace")
+                if "docker_engine" in err or "Cannot connect to the Docker daemon" in err:
+                    raise ExecutorError("the Docker engine is not running. Start Docker Desktop "
+                                        "and wait for 'Engine running'.")
+                if "Unable to find image" in err or "pull access denied" in err:
+                    raise ExecutorError(f"sandbox image {self.image} not found. Build it with: "
+                                        "docker build -t tracelab-sandbox:latest sandbox/")
+                raise ExecutorError("sandbox failed: " + err[-500:])
             return _parse(p.stdout)
         except subprocess.TimeoutExpired as exc:
-            subprocess.run(["docker", "kill", name], capture_output=True)
+            subprocess.run([find_docker(), "kill", name], capture_output=True)
             raise ExecutorError("sandbox timed out and was killed") from exc
         finally:
             shutil.rmtree(job_dir, ignore_errors=True)
+
+
+def _docker_candidates() -> list[Path]:
+    """Standard Docker Desktop install folders (per-user and all-users) on Windows."""
+    out = []
+    for base in (os.environ.get("LOCALAPPDATA"), os.environ.get("ProgramFiles")):
+        if base:
+            out.append(Path(base) / "Programs" / "DockerDesktop" / "resources" / "bin" / "docker.exe")
+            out.append(Path(base) / "Docker" / "Docker" / "resources" / "bin" / "docker.exe")
+    return out
+
+
+def find_docker() -> str:
+    """Path to the docker CLI.
+
+    A terminal opened before Docker was installed has a stale PATH, so
+    `docker` alone fails with WinError 2. Fall back to the standard install
+    folders, and if Docker really is missing, say so in plain words.
+    """
+    override = os.environ.get("TRACELAB_DOCKER")
+    if override:
+        return override
+    found = shutil.which("docker")
+    if found:
+        return found
+    for cand in _docker_candidates():
+        if cand.is_file():
+            return str(cand)
+    raise ExecutorError("docker was not found. Install Docker Desktop, or if it is already installed, "
+                        "restart this terminal so it picks up the new PATH (or set TRACELAB_DOCKER "
+                        "to the full path of docker.exe).")
 
 
 def get_executor():

@@ -255,6 +255,22 @@ DOCKER SANDBOX VERIFICATION
            just correct ones.
 
 
+#25 API returned 503 "Sandbox unavailable: [WinError 2]"
+  SYMPTOM  Running the server and clicking Execute on /api/trace gave 503
+           with "[WinError 2] The system cannot find the file specified".
+  CAUSE    The server was started from a terminal opened before Docker was
+           installed. Its PATH didn't include docker.exe, so launching
+           "docker" failed. (Same root cause as #20, but now inside the
+           server, with a confusing message.)
+  FIX      executor.find_docker(): use PATH if possible, else the standard
+           Docker Desktop folders (per-user and all-users), else the
+           TRACELAB_DOCKER env var. If Docker is truly missing, or the
+           engine is stopped, or the image isn't built, the error now says
+           so in plain words.
+  LESSON   Don't assume the user's environment matches yours. Turn
+           low-level OS errors into messages that say what to do.
+
+
 ------------------------------------------------------------------------
 OPEN ITEMS / THINGS TO WATCH
 ------------------------------------------------------------------------
