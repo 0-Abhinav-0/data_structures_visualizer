@@ -482,6 +482,103 @@ PHASE 2: FRONTEND (Next.js UI)
 
 
 ------------------------------------------------------------------------
+PHASE 3: STRUCTURE RENDERERS
+------------------------------------------------------------------------
+
+#45 Any std::string broke the tracer inside Docker
+  SYMPTOM  New examples failed in the sandbox: "Tracer failed:
+           AttributeError: module 'gdb' has no attribute 'LazyString'".
+           All 40 earlier tests had passed.
+  CAUSE    The std::string pretty printer returns a lazy string. This PC's
+           gdb 16 exposes gdb.LazyString; Debian's gdb in the sandbox does
+           not. T1–T7 never used a std::string, so nothing exercised it.
+  FIX      Detect a lazy string by behaviour (has a callable .value() and
+           isn't a gdb.Value), not by class name. New acceptance tests
+           with strings (t9, t12) now run in Docker on every test run.
+  LESSON   Two environments mean two sets of library versions. Test the
+           real one (Docker), and make examples cover each data type, not
+           only each feature.
+
+#46 My first BFS example used an overlay the wrong way
+  SYMPTOM  Planned: dist grid with overlay "distance", which would show
+           dist's own numbers again in each cell corner.
+  CAUSE    Misread of the spec: "distance/parent/indegree show a SECONDARY
+           number in the cell corner". The overlay decorates another grid.
+  FIX      grid (the maze) carries overlay "distance"; the numbers come
+           from a same-shaped variable named dist (in scope or in Watch).
+           The resolution rules are explicit and unit-tested, and when
+           data is missing the panel says so instead of inventing it.
+  LESSON   Reread the spec sentence before building an example around it.
+           Examples teach the intended use.
+
+#47 framer-motion types rejected pathLength on motion.path
+  SYMPTOM  tsc: "Type 'number' is not assignable to type 'CustomValueType'"
+           for the arrow draw-in animation.
+  CAUSE    Typing mismatch in framer-motion 11 for SVG pathLength.
+  FIX      Plain <path pathLength="1"> plus a CSS stroke-dashoffset keyframe
+           (.tl-draw), which also respects prefers-reduced-motion.
+  LESSON   Don't silence a type error with a cast. A simpler
+           platform-native solution often exists.
+
+#48 An end-to-end check was looser than it looked
+  SYMPTOM  The stack check's text began with "Line 7 ran …": it had
+           matched the whole visualization column, not the stack panel.
+  CAUSE    querySelector("header h3") searched every descendant, so the
+           outer section matched on the first panel's title.
+  FIX      ":scope > header h3" matches only a panel's own header; all 21
+           checks re-run and still pass.
+  LESSON   Read what a passing check actually inspected. A pass that
+           checked the wrong element proves nothing.
+
+#49 Passing checks, but two things were hard to read
+  SYMPTOM  Screenshots: the green HIT label crowded the value in narrow DP
+           cells, and erased set/map rows faded almost to invisible.
+  CAUSE    Sizes and opacity chosen without looking at the result.
+  FIX      DP grid cells get min 48 px in memo mode; erased rows settle at
+           85% opacity, red and struck through (only the key is struck,
+           not the "erased" label).
+  LESSON   Automated checks prove presence, not legibility. Look at every
+           renderer at the paused state a learner will actually see.
+
+#50 Local executor could hang forever on a timeout
+  SYMPTOM  One local test run took > 5 minutes and ended "sandbox timed
+           out"; three reruns passed in ~7 s each (the stall itself didn't
+           reproduce).
+  CAUSE    subprocess.run(capture_output=True, timeout=...) kills only the
+           driver. gdb, its child, kept the output pipe open, so Python
+           waited for end-of-output that never came. Same pattern as #22,
+           in a different place.
+  FIX      The driver writes to files (no pipes); on timeout the whole
+           process tree is killed (taskkill /T on Windows, killpg on
+           Linux). New test: the timeout path returns within seconds and
+           leaves no gdb/prog processes behind.
+  LESSON   When a bug pattern is found once (#22), search for it
+           everywhere. Every subprocess with a timeout needs a tree kill
+           and no pipe waits.
+
+#51 The user's C: drive dropped to 2 GB free
+  SYMPTOM  "Space on my C drive is reducing."
+  CAUSE    Measured: Docker Desktop program 3.2 GB + its data disk 2.7 GB
+           (installed for this project), pip cache 4.1 GB, npm cache 1.4 GB.
+           Pruning inside Docker wouldn't help: its .vhdx disk file doesn't
+           shrink on its own.
+  FIX      With the user's OK: cleared the pip and npm caches (2.0 → 7.5 GB
+           free) and gave steps to move Docker's disk image to D:, which has
+           30 GB free.
+  LESSON   Measure before deleting, explain what each option frees and
+           whether it's reversible, and ask before touching anything
+           outside the project.
+
+#52 I created a stray file by mistake
+  SYMPTOM  A placeholder file appeared in d:/coding/OPENCODE_proj (outside
+           the project) from a mistaken write.
+  CAUSE    A tool call aimed at the wrong path.
+  FIX      Deleted it immediately and confirmed the folder listing.
+  LESSON   Own mistakes openly and clean them up at once; check paths
+           before writing.
+
+
+------------------------------------------------------------------------
 OPEN ITEMS / THINGS TO WATCH
 ------------------------------------------------------------------------
 - T2 uses a stand-in DP (Ninja's training) because the original
@@ -493,5 +590,8 @@ OPEN ITEMS / THINGS TO WATCH
 - Monaco loads from a CDN (jsDelivr) at runtime, so the editor needs
   internet access. Bundling Monaco locally in Next 14 needs extra webpack
   work; revisit if offline use matters.
-- The Phase 2 UI test (puppeteer script) lives outside the repo; move it
-  into the repo as an automated e2e test in Phase 5.
+- The UI end-to-end scripts (puppeteer: flow, sync, layout, Phase 3
+  renderers, 21 checks) live outside the repo; move them into the repo as
+  automated e2e tests in Phase 5.
+- Queue/stack items that are pairs display as [a,b]: a pair and a
+  2-element vector look the same in the trace.

@@ -1,0 +1,12 @@
+{
+  "description": "BFS on a grid: queue of cells, distances in cell corners, visited cells dimmed",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t8_bfs_grid.cpp", "stdin": "3 3\n..#\n#..\n...\n",
+  "structures": [
+    {"type": "queue", "hint_variable": "q", "primary": true},
+    {"type": "array_2d", "hint_variable": "grid", "overlay": "distance"},
+    {"type": "array_2d", "hint_variable": "vis", "overlay": "visited"}
+  ],
+  "views": [], "watch": ["dist"],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

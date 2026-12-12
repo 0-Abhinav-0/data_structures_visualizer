@@ -1,0 +1,11 @@
+{
+  "description": "Ordered map (std::map): counts appear sorted, erases fade out, lookups",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t12_char_freq.cpp", "stdin": "banana\n",
+  "structures": [
+    {"type": "hash_map", "hint_variable": "freq", "ordered": true, "primary": true},
+    {"type": "string", "hint_variable": "word", "chars_only": true}
+  ],
+  "views": [], "watch": [],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

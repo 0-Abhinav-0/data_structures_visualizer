@@ -68,8 +68,14 @@ def _char(n):
     return "\\x%02x" % n
 
 
+_LAZY_STRING = getattr(gdb, "LazyString", None)  # not exposed by every gdb build (e.g. Debian's)
+
+
 def _lazy_to_str(s):
-    if isinstance(s, gdb.LazyString):
+    # std::string printers return a lazy string; detect it by behaviour, not class name
+    if (_LAZY_STRING is not None and isinstance(s, _LAZY_STRING)) or (
+        not isinstance(s, (gdb.Value, str)) and callable(getattr(s, "value", None))
+    ):
         s = s.value()
     if isinstance(s, gdb.Value):
         try:

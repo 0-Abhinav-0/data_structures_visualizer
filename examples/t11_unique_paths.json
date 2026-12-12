@@ -1,0 +1,8 @@
+{
+  "description": "2-D DP (tabulation): each cell from the one above and the one to the left",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t11_unique_paths.cpp", "stdin": "3 4\n",
+  "structures": [{"type": "dp_2d", "hint_variable": "dp", "mode": "tab", "primary": true}],
+  "views": [], "watch": [],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

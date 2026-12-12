@@ -16,11 +16,18 @@ const LABELS = {
   t5_twosum: "Hash map: two sum",
   t6_mismatch: "Error: wrong structure type",
   t7_timeout: "Error: infinite loop",
+  t8_bfs_grid: "Queue + grid: BFS shortest path",
+  t9_longest_substring: "String + set: sliding window",
+  t10_climb_stairs: "DP 1D: climbing stairs",
+  t11_unique_paths: "DP 2D: unique paths (tabulation)",
+  t12_char_freq: "Ordered map: character counts",
 };
+// menu order: by test number, not alphabetically (t10 after t9)
+const num = (f) => Number(f.match(/^t(\d+)_/)[1]);
 
 const examples = readdirSync(examplesDir)
   .filter((f) => /^t\d+_.*\.json$/.test(f))
-  .sort()
+  .sort((a, b) => num(a) - num(b))
   .map((f) => {
     const id = f.replace(/\.json$/, "");
     const req = JSON.parse(readFileSync(join(examplesDir, f), "utf8"));

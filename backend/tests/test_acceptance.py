@@ -102,6 +102,67 @@ def test_t6_mismatch_never_executes():
     assert r["error"]["phase"] == "validate" and r["steps"] == []
 
 
+def final_value(r, name):
+    vals = [s["structures"][name]["value"] for s in r["steps"] if s["structures"][name]["in_scope"]]
+    return vals[-1] if vals else None
+
+
+def test_t8_bfs_queue_and_grid():
+    status, r = trace("t8_bfs_grid")
+    assert status == 200 and "error" not in r, r.get("error")
+    assert r["program_stdout"] == "4\n"
+    pushes = events(r, "queue_push", "q")
+    pops = events(r, "queue_pop", "q")
+    assert len(pushes) == len(pops) == 7  # every reachable open cell enters and leaves once
+    assert pushes[0]["value"] == [0, 0]  # pair<int,int> arrives as a 2-element list
+    assert final_value(r, "q") == []
+    assert final_value(r, "grid") == [[".", ".", "#"], ["#", ".", "."], [".", ".", "."]]  # vector<string> as a char grid
+    assert final_value(r, "vis") == [[True, True, False], [False, True, True], [True, True, True]]
+    # dist is reachable for the distance overlay through Watch
+    assert any(s["locals"].get("dist") == [[0, 1, -1], [-1, 2, 3], [4, 3, 4]] for s in r["steps"])
+
+
+def test_t9_string_and_hash_set():
+    """Also the regression test for std::string inside the Docker sandbox (gdb without gdb.LazyString)."""
+    status, r = trace("t9_longest_substring")
+    assert status == 200 and "error" not in r, r.get("error")
+    assert r["program_stdout"] == "3\n"
+    assert final_value(r, "s") == "abcabb"
+    inserted = [e["key"] for e in events(r, "map_insert", "seen")]
+    erased = [e["key"] for e in events(r, "map_erase", "seen")]
+    assert inserted[:3] == ["a", "b", "c"] and erased[0] == "a"
+    lookups = events(r, "map_lookup", "seen")
+    assert any(e["found"] for e in lookups) and any(not e["found"] for e in lookups)
+    assert any(e["path"] == [0] for e in events(r, "structure_read", "s"))
+
+
+def test_t10_dp_1d_tabulation():
+    status, r = trace("t10_climb_stairs")
+    assert status == 200 and "error" not in r
+    assert final_value(r, "dp") == [1, 1, 2, 3, 5, 8, 13]
+    assert [e["path"] for e in events(r, "structure_write", "dp")] == [[i] for i in range(7)]
+    reads = {tuple(e["path"]) for e in events(r, "structure_read", "dp")}
+    assert {(0,), (1,), (4,), (5,)} <= reads  # dp[i-1], dp[i-2] are seen as reads
+
+
+def test_t11_dp_2d_tabulation():
+    status, r = trace("t11_unique_paths")
+    assert status == 200 and "error" not in r
+    assert final_value(r, "dp") == [[1, 1, 1, 1], [1, 2, 3, 4], [1, 3, 6, 10]]
+    assert r["program_stdout"] == "10\n"
+
+
+def test_t12_ordered_map():
+    status, r = trace("t12_char_freq")
+    assert status == 200 and "error" not in r, r.get("error")
+    assert r["program_stdout"] == "a appears 3 times\n2\n"
+    keys_over_time = [[k for k, _ in s["structures"]["freq"]["value"]] for s in r["steps"] if s["structures"]["freq"]["in_scope"]]
+    assert all(ks == sorted(ks) for ks in keys_over_time)  # std::map stays sorted
+    assert [e["key"] for e in events(r, "map_erase", "freq")] == ["b"]
+    assert final_value(r, "freq") == [["a", 3], ["n", 2]]
+    assert final_value(r, "word") == "banana"
+
+
 def test_t7_timeout_truncates():
     status, r = trace("t7_timeout")
     assert status == 200

@@ -55,6 +55,23 @@ def _write_job(job: Job, mode: str) -> Path:
     return d
 
 
+def _kill_tree(p: subprocess.Popen) -> None:
+    """Kill a process and all its descendants (driver → gdb → program)."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+    else:
+        import signal
+
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+    try:
+        p.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        p.kill()
+
+
 def _parse(stdout: bytes) -> dict[str, Any]:
     text = stdout[-ENVELOPE_CAP:].decode("utf-8", "replace").strip()
     last = text.splitlines()[-1] if text else ""
@@ -70,12 +87,25 @@ class LocalExecutor:
     def run(self, job: Job, mode: str = "trace") -> dict[str, Any]:
         job_dir = _write_job(job, mode)
         work = Path(tempfile.mkdtemp(prefix="tracelab-work-"))
+        out_path = job_dir / "driver.out"
+        # Output goes to a file, not a pipe: on timeout gdb (a grandchild) could
+        # keep a pipe open and block us forever (learn.txt #45). The whole
+        # process tree is killed on timeout.
+        group = (
+            {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
+            if os.name == "nt"
+            else {"start_new_session": True}
+        )
         try:
-            p = subprocess.run([sys.executable, str(DRIVER), mode, str(job_dir), str(work)],
-                               capture_output=True, timeout=TRACE_WALL_MS / 1000 + 60)
-            return _parse(p.stdout)
-        except subprocess.TimeoutExpired as exc:
-            raise ExecutorError("sandbox timed out") from exc
+            with open(out_path, "wb") as out, open(job_dir / "driver.err", "wb") as err:
+                p = subprocess.Popen([sys.executable, str(DRIVER), mode, str(job_dir), str(work)],
+                                     stdout=out, stderr=err, **group)
+                try:
+                    p.wait(timeout=TRACE_WALL_MS / 1000 + 60)
+                except subprocess.TimeoutExpired as exc:
+                    _kill_tree(p)
+                    raise ExecutorError("sandbox timed out and was killed") from exc
+            return _parse(out_path.read_bytes())
         finally:
             shutil.rmtree(job_dir, ignore_errors=True)
             shutil.rmtree(work, ignore_errors=True)

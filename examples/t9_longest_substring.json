@@ -1,0 +1,11 @@
+{
+  "description": "Sliding window: string characters and a hash set growing and shrinking",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t9_longest_substring.cpp", "stdin": "abcabb\n",
+  "structures": [
+    {"type": "string", "hint_variable": "s", "primary": true},
+    {"type": "hash_set", "hint_variable": "seen"}
+  ],
+  "views": [], "watch": [],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

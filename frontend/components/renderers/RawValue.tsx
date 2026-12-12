@@ -23,7 +23,7 @@ export function RawValue({ state }: { state: StructureState }) {
       <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-all rounded-md bg-bg px-2.5 py-2 font-mono text-[12px] leading-5 text-fg/90">
         {compact(state.value)}
       </pre>
-      <p className="text-[11px] text-subtle">Raw value. The dedicated {state.type} renderer arrives in Phase 3.</p>
+      <p className="text-[11px] text-subtle">Raw value: there is no dedicated renderer for {state.type} yet.</p>
     </div>
   );
 }

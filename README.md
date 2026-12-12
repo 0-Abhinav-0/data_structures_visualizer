@@ -6,12 +6,27 @@ it in a sandbox, records every step, and replays it, showing **what changes at
 each line**: cells written, cache hits, stack pushes, map inserts, call frames
 nesting and popping.
 
-> **Status: Phase 2 complete (minimal UI + Array1D).** Phase 1 (tracer,
-> sandbox, locked schema) is verified against T1–T7 in local mode and in the
-> real Docker sandbox. The browser UI has the editor, input panel, player and
-> the animated Array1D renderer; other structures show raw values until their
-> renderers land in Phase 3. See [CHANGELOG.md](CHANGELOG.md) and
-> [learn.txt](learn.txt).
+> **Status: Phase 3 complete (all v1 structure renderers).** Array1D, Array2D
+> (with overlays), String, DP1D, DP2D, Stack, Queue, HashMap and HashSet each
+> have a dedicated animated renderer, verified in the browser against the real
+> Docker sandbox. Next: Phase 4 (animated call stack and backtracking path).
+> See [CHANGELOG.md](CHANGELOG.md) and [learn.txt](learn.txt).
+
+## Reading the renderers
+
+| Structure | What you see |
+|---|---|
+| Array 1D / String | cells with indices; a written cell flashes and keeps an accent border for that step; dashed outline = the next line reads it |
+| DP 1D / DP 2D | "—" = not computed yet (`-1`); filled = computed; **arrows into a written cell come from the cells it was computed from**; green **HIT** = memo cache hit; **base** = written with no inputs |
+| Stack | top at the top; pushes slide in, pops leave in red |
+| Queue | front on the left; pushes enter from the right, pops leave on the left in red |
+| Hash map / set | inserts fade in, updates flash (with the old value), erases fade out red, lookups outline the row or show "not found"; `std::map` keeps sorted order (**sorted** tag) |
+| Array 2D overlays | `visited` dims cells (from `vis`/`visited`/`seen`/`used` or a boolean grid itself); `window` brackets rows `[l..r]` (from `l/r`, `left/right`, `lo/hi`, `start/end`); `distance`/`parent`/`indegree` put a corner number from `dist`/`parent`/`indeg` (same shape, in scope or added to Watch) |
+
+DP dependencies come from the trace itself: every dp cell a call reads, plus
+the cell each finished child call computed or hit, feeds the next cell that
+call writes. That gives the right arrows for both memoised recursion and
+bottom-up tables, without guessing the recurrence.
 
 ```
 /frontend         Next.js 14 UI (Monaco, player, renderers)
@@ -91,6 +106,8 @@ TRACELAB_EXECUTOR=local python cli.py ../examples/t2_dp.json --json t2.json --st
 pytest                              # unit + contract tests (no compiler needed)
 TRACELAB_EXECUTOR=local pytest      # + end-to-end acceptance tests T1–T7
 TRACELAB_EXECUTOR=docker pytest     # same, inside the real sandbox, + isolation tests
+
+cd ../frontend && npx vitest run    # trace-analysis unit tests (real trace fixtures)
 ```
 
 On Windows, Docker Desktop with the WSL 2 backend works. If `docker` isn't found

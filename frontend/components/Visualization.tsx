@@ -4,10 +4,17 @@ import { StructureType, type StructureState, type TraceEvent, type TraceStep } f
 import { motion } from "framer-motion";
 import { AlertTriangle, Loader2 } from "lucide-react";
 
+import { useMemo } from "react";
+
 import { Array1D } from "@/components/renderers/Array1D";
+import { Grid2D } from "@/components/renderers/Grid2D";
+import { KeyedView } from "@/components/renderers/Keyed";
 import { RawValue } from "@/components/renderers/RawValue";
+import { DP1D, StringView } from "@/components/renderers/Row1D";
+import { QueueView, StackView } from "@/components/renderers/Sequence";
 import { Badge } from "@/components/ui/badge";
 import { Panel } from "@/components/ui/panel";
+import { analyzeTrace, resolveOverlay, type TraceAnalysis } from "@/lib/analysis";
 import { describeStep } from "@/lib/describe";
 import { useTraceLab } from "@/lib/store";
 import { cn, formatValue } from "@/lib/utils";
@@ -47,18 +54,70 @@ function ErrorBanner() {
   );
 }
 
-function StructureBody({ state, events, stepKey }: { state: StructureState; events: TraceEvent[]; stepKey: number }) {
+interface RenderCtx {
+  step: TraceStep;
+  prev?: TraceStep;
+  stepIndex: number;
+  analysis: TraceAnalysis;
+}
+
+function StructureBody({ state, ctx }: { state: StructureState; ctx: RenderCtx }) {
   if (!state.in_scope) return <p className="text-[12px] text-subtle">not found in scope at this step</p>;
   if (state.error) return <p className="font-mono text-[12px] text-danger">{state.error}</p>;
+  const { step, prev, stepIndex, analysis } = ctx;
+  const events = step.events;
+  const name = state.name;
+  const memo = state.flags?.mode !== "tab";
+  const arrows = analysis.deps.get(stepIndex)?.get(name) ?? [];
+  const maxChars = analysis.maxText.get(name) ?? 2;
   switch (state.type) {
     case StructureType.ARRAY_1D:
-      return <Array1D state={state} events={events} stepKey={stepKey} />;
+      return <Array1D state={state} events={events} stepKey={stepIndex} />;
+    case StructureType.DP_1D: {
+      const base = new Set<string>();
+      for (const [k, at] of analysis.base.get(name) ?? []) if (at <= stepIndex) base.add(k);
+      return <DP1D state={state} events={events} stepKey={stepIndex} memo={memo} arrows={arrows} baseCells={base} maxChars={maxChars} />;
+    }
+    case StructureType.DP_2D:
+      return <Grid2D state={state} events={events} stepKey={stepIndex} dp memo={memo} arrows={arrows} maxChars={maxChars} />;
+    case StructureType.ARRAY_2D: {
+      const overlay = state.flags?.overlay
+        ? resolveOverlay(state.flags.overlay, name, state.value as unknown[][], step.locals)
+        : undefined;
+      return <Grid2D state={state} events={events} stepKey={stepIndex} dp={false} memo={false} arrows={[]} maxChars={maxChars} overlay={overlay} />;
+    }
+    case StructureType.STRING:
+      return <StringView state={state} events={events} stepKey={stepIndex} />;
+    case StructureType.STACK:
+    case StructureType.QUEUE: {
+      const ids = analysis.seqIds.get(name);
+      const View = state.type === StructureType.STACK ? StackView : QueueView;
+      return <View state={state} events={events} stepKey={stepIndex} ids={ids?.[stepIndex] ?? null} prevIds={stepIndex > 0 ? ids?.[stepIndex - 1] ?? null : null} />;
+    }
+    case StructureType.HASH_MAP:
+    case StructureType.HASH_SET: {
+      const before = prev?.structures[name];
+      return (
+        <KeyedView
+          state={state}
+          events={events}
+          stepKey={stepIndex}
+          order={analysis.keyOrder.get(name)}
+          prevValue={before?.in_scope ? before.value : undefined}
+        />
+      );
+    }
     default:
       return <RawValue state={state} />;
   }
 }
 
-function StructurePanel({ state, events, stepKey, primary }: { state: StructureState; events: TraceEvent[]; stepKey: number; primary: boolean }) {
+function flagLabel(state: StructureState, k: string, v: unknown): string {
+  if (k === "ordered" && v === true && (state.type === StructureType.HASH_MAP || state.type === StructureType.HASH_SET)) return "sorted";
+  return v === true ? k : `${k}: ${v}`;
+}
+
+function StructurePanel({ state, ctx, primary }: { state: StructureState; ctx: RenderCtx; primary: boolean }) {
   const flags = Object.entries(state.flags ?? {}).filter(([k, v]) => k !== "primary" && v !== undefined && v !== false);
   const length = Array.isArray(state.value) ? state.value.length : typeof state.value === "string" ? state.value.length : undefined;
   return (
@@ -68,7 +127,9 @@ function StructurePanel({ state, events, stepKey, primary }: { state: StructureS
         <>
           <Badge>{state.type}</Badge>
           {flags.map(([k, v]) => (
-            <Badge key={k}>{v === true ? k : `${k}: ${v}`}</Badge>
+            <Badge key={k} variant={k === "ordered" ? "accent" : "neutral"}>
+              {flagLabel(state, k, v)}
+            </Badge>
           ))}
           {state.in_scope && length !== undefined && (
             <span className="font-mono text-[11px] text-subtle">len {state.length ?? length}</span>
@@ -78,7 +139,7 @@ function StructurePanel({ state, events, stepKey, primary }: { state: StructureS
       }
       bodyClassName={primary ? "p-4" : "p-3"}
     >
-      <StructureBody state={state} events={events} stepKey={stepKey} />
+      <StructureBody state={state} ctx={ctx} />
     </Panel>
   );
 }
@@ -273,9 +334,11 @@ export function Visualization() {
   const status = useTraceLab((s) => s.status);
   const trace = useTraceLab((s) => s.trace);
   const stepIndex = useTraceLab((s) => s.step);
+  // history-derived annotations (DP arrows, stable ids, row order), once per trace
+  const analysis = useMemo(() => (trace?.steps.length ? analyzeTrace(trace.steps) : null), [trace]);
 
   if (status === "running") return <Running />;
-  if (!trace || !trace.steps.length) {
+  if (!trace || !trace.steps.length || !analysis) {
     return (
       <div className="space-y-3">
         <ErrorBanner />
@@ -290,16 +353,17 @@ export function Visualization() {
   const primaryState = states.find((s) => s.flags?.primary) ?? states[0];
   const secondary = states.filter((s) => s !== primaryState);
   const hinted = new Set(Object.keys(step.structures));
+  const ctx: RenderCtx = { step, prev, stepIndex, analysis };
 
   return (
     <div className="space-y-3">
       <ErrorBanner />
       <StepStoryBar step={step} prev={prev} />
-      {primaryState && <StructurePanel state={primaryState} events={step.events} stepKey={stepIndex} primary />}
+      {primaryState && <StructurePanel state={primaryState} ctx={ctx} primary />}
       {secondary.length > 0 && (
         <div className="grid gap-3 xl:grid-cols-2">
           {secondary.map((s) => (
-            <StructurePanel key={s.name} state={s} events={step.events} stepKey={stepIndex} primary={false} />
+            <StructurePanel key={s.name} state={s} ctx={ctx} primary={false} />
           ))}
         </div>
       )}

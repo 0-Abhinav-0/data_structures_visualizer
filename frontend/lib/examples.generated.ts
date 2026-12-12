@@ -189,5 +189,139 @@ export const EXAMPLES: Example[] = [
       "memory_mb": 256,
       "max_steps": 300
     }
+  },
+  {
+    "id": "t8_bfs_grid",
+    "label": "Queue + grid: BFS shortest path",
+    "description": "BFS on a grid: queue of cells, distances in cell corners, visited cells dimmed",
+    "std": "c++17",
+    "source": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Shortest path on a small grid with BFS. '#' is a wall.\nint main() {\n    int n, m;\n    cin >> n >> m;\n    vector<string> grid(n);\n    for (auto& row : grid) cin >> row;\n\n    vector<vector<int>> dist(n, vector<int>(m, -1));\n    vector<vector<bool>> vis(n, vector<bool>(m, false));\n    queue<pair<int, int>> q;\n    q.push({0, 0});\n    vis[0][0] = true;\n    dist[0][0] = 0;\n\n    int dr[4] = {1, -1, 0, 0};\n    int dc[4] = {0, 0, 1, -1};\n    while (!q.empty()) {\n        auto [r, c] = q.front();\n        q.pop();\n        for (int k = 0; k < 4; k++) {\n            int nr = r + dr[k], nc = c + dc[k];\n            if (nr < 0 || nr >= n || nc < 0 || nc >= m) continue;\n            if (grid[nr][nc] == '#' || vis[nr][nc]) continue;\n            vis[nr][nc] = true;\n            dist[nr][nc] = dist[r][c] + 1;\n            q.push({nr, nc});\n        }\n    }\n    cout << dist[n - 1][m - 1] << endl;\n    return 0;\n}\n",
+    "stdin": "3 3\n..#\n#..\n...\n",
+    "structures": [
+      {
+        "type": "queue",
+        "hint_variable": "q",
+        "primary": true
+      },
+      {
+        "type": "array_2d",
+        "hint_variable": "grid",
+        "overlay": "distance"
+      },
+      {
+        "type": "array_2d",
+        "hint_variable": "vis",
+        "overlay": "visited"
+      }
+    ],
+    "views": [],
+    "watch": [
+      "dist"
+    ],
+    "limits": {
+      "time_ms": 2000,
+      "memory_mb": 256,
+      "max_steps": 5000
+    }
+  },
+  {
+    "id": "t9_longest_substring",
+    "label": "String + set: sliding window",
+    "description": "Sliding window: string characters and a hash set growing and shrinking",
+    "std": "c++17",
+    "source": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Longest substring without repeating characters (sliding window).\nint main() {\n    string s;\n    cin >> s;\n    unordered_set<char> seen;\n    int l = 0, best = 0;\n    for (int r = 0; r < (int)s.size(); r++) {\n        while (seen.count(s[r])) {\n            seen.erase(s[l]);\n            l++;\n        }\n        seen.insert(s[r]);\n        best = max(best, r - l + 1);\n    }\n    cout << best << endl;\n    return 0;\n}\n",
+    "stdin": "abcabb\n",
+    "structures": [
+      {
+        "type": "string",
+        "hint_variable": "s",
+        "primary": true
+      },
+      {
+        "type": "hash_set",
+        "hint_variable": "seen"
+      }
+    ],
+    "views": [],
+    "watch": [],
+    "limits": {
+      "time_ms": 2000,
+      "memory_mb": 256,
+      "max_steps": 5000
+    }
+  },
+  {
+    "id": "t10_climb_stairs",
+    "label": "DP 1D: climbing stairs",
+    "description": "1-D DP (tabulation): each cell built from the two before it",
+    "std": "c++17",
+    "source": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Ways to climb n stairs taking 1 or 2 steps (bottom-up DP).\nint main() {\n    int n;\n    cin >> n;\n    vector<int> dp(n + 1, -1);\n    dp[0] = 1;\n    dp[1] = 1;\n    for (int i = 2; i <= n; i++) {\n        dp[i] = dp[i - 1] + dp[i - 2];\n    }\n    cout << dp[n] << endl;\n    return 0;\n}\n",
+    "stdin": "6\n",
+    "structures": [
+      {
+        "type": "dp_1d",
+        "hint_variable": "dp",
+        "mode": "tab",
+        "primary": true
+      }
+    ],
+    "views": [],
+    "watch": [],
+    "limits": {
+      "time_ms": 2000,
+      "memory_mb": 256,
+      "max_steps": 5000
+    }
+  },
+  {
+    "id": "t11_unique_paths",
+    "label": "DP 2D: unique paths (tabulation)",
+    "description": "2-D DP (tabulation): each cell from the one above and the one to the left",
+    "std": "c++17",
+    "source": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Unique paths in an n x m grid moving only right or down (bottom-up DP).\nint main() {\n    int n, m;\n    cin >> n >> m;\n    vector<vector<int>> dp(n, vector<int>(m, -1));\n    for (int i = 0; i < n; i++) dp[i][0] = 1;\n    for (int j = 0; j < m; j++) dp[0][j] = 1;\n    for (int i = 1; i < n; i++) {\n        for (int j = 1; j < m; j++) {\n            dp[i][j] = dp[i - 1][j] + dp[i][j - 1];\n        }\n    }\n    cout << dp[n - 1][m - 1] << endl;\n    return 0;\n}\n",
+    "stdin": "3 4\n",
+    "structures": [
+      {
+        "type": "dp_2d",
+        "hint_variable": "dp",
+        "mode": "tab",
+        "primary": true
+      }
+    ],
+    "views": [],
+    "watch": [],
+    "limits": {
+      "time_ms": 2000,
+      "memory_mb": 256,
+      "max_steps": 5000
+    }
+  },
+  {
+    "id": "t12_char_freq",
+    "label": "Ordered map: character counts",
+    "description": "Ordered map (std::map): counts appear sorted, erases fade out, lookups",
+    "std": "c++17",
+    "source": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Count characters with an ordered map, then remove the ones seen once.\nint main() {\n    string word;\n    cin >> word;\n    map<char, int> freq;\n    for (char ch : word) freq[ch]++;\n    for (auto it = freq.begin(); it != freq.end();) {\n        if (it->second == 1) it = freq.erase(it);\n        else ++it;\n    }\n    if (freq.count('a')) cout << \"a appears \" << freq['a'] << \" times\" << endl;\n    cout << freq.size() << endl;\n    return 0;\n}\n",
+    "stdin": "banana\n",
+    "structures": [
+      {
+        "type": "hash_map",
+        "hint_variable": "freq",
+        "ordered": true,
+        "primary": true
+      },
+      {
+        "type": "string",
+        "hint_variable": "word",
+        "chars_only": true
+      }
+    ],
+    "views": [],
+    "watch": [],
+    "limits": {
+      "time_ms": 2000,
+      "memory_mb": 256,
+      "max_steps": 5000
+    }
   }
 ] as Example[];

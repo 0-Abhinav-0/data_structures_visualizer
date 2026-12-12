@@ -1,0 +1,8 @@
+{
+  "description": "1-D DP (tabulation): each cell built from the two before it",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t10_climb_stairs.cpp", "stdin": "6\n",
+  "structures": [{"type": "dp_1d", "hint_variable": "dp", "mode": "tab", "primary": true}],
+  "views": [], "watch": [],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

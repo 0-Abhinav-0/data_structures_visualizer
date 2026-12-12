@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.3.0: Phase 3, all v1 structure renderers (2026-12-12)
+
+Every v1 structure now has its own animated renderer, built in the spec's
+order: DP2D, Stack, Queue, HashMap, HashSet, Array2D, String, DP1D.
+
+### Added
+- **DP2D**: grid with row/column headers; uncomputed cells (`-1`) show "—",
+  computed cells are filled; each write draws **arrows from its input cells**
+  (works for memoised recursion and tabulation); a memo **cache hit pulses
+  green with "HIT"** (memo mode only; in tab mode reads show as dashed
+  outlines).
+- **DP1D**: like Array1D plus **dependency arcs** (e.g. from i-1, i-2) and a
+  **base** tag on cells written without inputs (dp[0], dp[1]).
+- **Stack**: vertical LIFO with a top marker; pushes slide down from above,
+  pops slide up and out in red.
+- **Queue**: horizontal FIFO with front/back markers; pushes slide in from the
+  right, pops leave on the left in red; `deque`/`circular` flags are noted.
+- **HashMap / HashSet**: key → value table (key only for sets); inserts fade
+  in, value updates flash and show the old value, erases fade out red, lookups
+  outline the found row or show a "not found" chip. `std::map`/`std::set` keep
+  sorted order with a **sorted** tag; unordered containers keep a stable
+  first-seen order, so rows don't jump on rehash.
+- **Array2D**: grid with headers and overlays: **visited** dims visited cells,
+  **window** draws a bracket over rows [l..r] (from `l/r`, `left/right`,
+  `lo/hi` or `start/end`), **distance / parent / indegree** show a corner number
+  from a same-shaped variable (`dist`, `parent`, `indeg`, …) in scope or in
+  Watch. Missing data is reported, never invented.
+- **String**: one cell per character with indices and the quote bracket
+  (dropped with `chars_only`); writes flash, reads are outlined.
+- `lib/analysis.ts`: a single pass per trace computing DP dependencies, base
+  cells, stable stack/queue identities and map row order.
+- Five new examples (in the UI menu and as backend acceptance tests): BFS grid
+  (queue + overlays), sliding window (string + set), climbing stairs (DP1D),
+  unique paths (DP2D tabulation), character counts (ordered map).
+- Frontend unit tests (Vitest): 14 tests against real Docker traces checking
+  dependency arrows for memo/1-D/2-D DP, base cells, identities, key order
+  and overlays.
+
+### Fixed
+- **Tracer: any `std::string` failed inside the Docker sandbox** (Debian's gdb
+  has no `gdb.LazyString`). Now covered by acceptance tests.
+- **Local executor could hang forever on a timeout** (gdb kept the output pipe
+  open). It now writes to files and kills the whole process tree; there's a
+  test for it.
+
+### Verified
+- Backend: 40 passed in Docker; 13 local-mode tracer tests passed.
+- Frontend: type check, lint and 14 unit tests pass; production build passes.
+- Browser (headless Chrome, Docker backend): 21 renderer checks at the exact
+  steps where each effect must appear, plus the earlier flow, sync and layout
+  checks; no console errors. Every renderer was reviewed by screenshot.
+- learn.txt #45–#52.
+
 ## 0.2.2: Code ↔ visualization sync, resizable code view (2026-12-12)
 
 ### Added
