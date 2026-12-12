@@ -5,6 +5,8 @@ import { Lock } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useTraceLab } from "@/lib/store";
+import { errorLines } from "@/lib/errors";
+import { useTheme } from "@/lib/theme";
 import { collectFrameNames, returnAtStep, shortValue, waitingLines } from "@/lib/views";
 
 const FONT_KEY = "tracelab.editorFontSize";
@@ -53,6 +55,42 @@ const defineTheme: BeforeMount = (monaco) => {
       "editorBracketMatch.border": "#8b5cf666",
     },
   });
+  monaco.editor.defineTheme("tracelab-light", {
+    base: "vs",
+    inherit: true,
+    rules: [
+      { token: "comment", foreground: "71717a", fontStyle: "italic" },
+      { token: "keyword", foreground: "6d28d9" },
+      { token: "number", foreground: "18181b" },
+      { token: "string", foreground: "52525b" },
+      { token: "type", foreground: "27272a" },
+    ],
+    colors: {
+      "editor.background": "#ffffff",
+      "editor.foreground": "#18181b",
+      "editorLineNumber.foreground": "#a1a1aa",
+      "editorLineNumber.activeForeground": "#52525b",
+      "editor.selectionBackground": "#7c3aed2e",
+      "editor.inactiveSelectionBackground": "#7c3aed1a",
+      "editorCursor.foreground": "#7c3aed",
+      "editor.lineHighlightBackground": "#00000000",
+      "editor.lineHighlightBorder": "#00000000",
+      "editorIndentGuide.background1": "#e4e4e7",
+      "editorGutter.background": "#ffffff",
+      "editorWidget.background": "#f4f4f5",
+      "editorWidget.border": "#e4e4e7",
+      "scrollbarSlider.background": "#d4d4d888",
+      "scrollbarSlider.hoverBackground": "#a1a1aaaa",
+      "editorBracketHighlight.foreground1": "#52525b",
+      "editorBracketHighlight.foreground2": "#52525b",
+      "editorBracketHighlight.foreground3": "#52525b",
+      "editorBracketHighlight.foreground4": "#52525b",
+      "editorBracketHighlight.foreground5": "#52525b",
+      "editorBracketHighlight.foreground6": "#52525b",
+      "editorBracketMatch.background": "#7c3aed1a",
+      "editorBracketMatch.border": "#7c3aed55",
+    },
+  });
 };
 
 export function CodeEditor() {
@@ -69,6 +107,7 @@ export function CodeEditor() {
 
   const playing = useTraceLab((s) => s.playing);
   const hoverLine = useTraceLab((s) => s.hoverLine);
+  const theme = useTheme((s) => s.theme);
   const focusLine = useTraceLab((s) => s.focusLine);
   const [fontSize, setFontSize] = useState(DEFAULT_FONT);
   const [mounted, setMounted] = useState(false);
@@ -81,7 +120,10 @@ export function CodeEditor() {
   const next = current?.line;
   const ran = previous?.line;
   const lastStep = replaying ? trace!.steps.length - 1 : -1;
-  const errorLine = error?.line && (!replaying || step === lastStep) ? error.line : undefined;
+  // compile errors mark every reported line; runtime errors mark the crash line at the last step
+  const errorLineList = useMemo(() => errorLines(error), [error]);
+  const showErrors = !replaying || step === lastStep;
+  const errorLine = showErrors ? errorLineList[0] : undefined;
   const frameNames = useMemo(() => (trace?.steps.length ? collectFrameNames(trace.steps) : new Map<number, string>()), [trace]);
 
   useEffect(() => {
@@ -170,17 +212,20 @@ export function CodeEditor() {
     if (valid(hoverLine ?? undefined)) {
       decos.push({ range: new monaco.Range(hoverLine!, 1, hoverLine!, 1), options: { isWholeLine: true, className: "tl-line-hover" } });
     }
-    if (valid(errorLine)) {
-      decos.push({
-        range: new monaco.Range(errorLine!, 1, errorLine!, 1),
-        options: { isWholeLine: true, className: "tl-line-error", glyphMarginClassName: "tl-glyph-error" },
-      });
+    if (showErrors) {
+      for (const l of errorLineList) {
+        if (!valid(l)) continue;
+        decos.push({
+          range: new monaco.Range(l, 1, l, 1),
+          options: { isWholeLine: true, className: "tl-line-error", glyphMarginClassName: "tl-glyph-error" },
+        });
+      }
     }
     decoRef.current.set(decos);
     const target = next ?? errorLine;
     // jump instantly while playing so the marker never trails the picture
     if (valid(target)) editor.revealLineInCenterIfOutsideViewport(target!, playing ? 1 : 0);
-  }, [current, previous, ran, next, errorLine, playing, mounted, hoverLine, frameNames]);
+  }, [current, previous, ran, next, errorLine, errorLineList, showErrors, playing, mounted, hoverLine, frameNames]);
 
   // a call stack card asked to show its line
   useEffect(() => {
@@ -191,15 +236,18 @@ export function CodeEditor() {
   }, [focusLine]);
 
   return (
-    <div className="relative h-full min-h-[240px] overflow-hidden rounded-md border border-border bg-[#09090b]">
-      <div className="absolute right-3 top-2 z-10 flex items-center gap-1.5">
+    <div className="flex h-full min-h-[240px] flex-col overflow-hidden rounded-md border border-border bg-[hsl(var(--editor))]">
+      {/* header strip: never sits on top of code */}
+      <div className="flex h-8 shrink-0 items-center gap-1.5 border-b border-border bg-panel px-2.5">
+        <span className="font-mono text-[11.5px] text-muted">main.cpp</span>
+        <span className="ml-auto" />
         {locked && (
-          <span className="flex items-center gap-1 rounded-md border border-border bg-panel/90 px-1.5 py-0.5 text-[11px] text-muted">
+          <span className="flex items-center gap-1 rounded-md border border-border bg-bg px-1.5 py-0.5 text-[11px] text-muted">
             <Lock className="h-3 w-3" />
             {status === "running" ? "tracing" : "read-only"}
           </span>
         )}
-        <div className="flex items-center rounded-md border border-border bg-panel/90 text-[11px] text-muted">
+        <div className="flex items-center rounded-md border border-border bg-bg text-[11px] text-muted">
           <button
             className="px-1.5 py-0.5 hover:text-fg disabled:opacity-40"
             onClick={() => changeFont(-1)}
@@ -221,40 +269,42 @@ export function CodeEditor() {
           </button>
         </div>
       </div>
-      <Editor
-        height="100%"
-        language="cpp"
-        theme="tracelab-dark"
-        value={source}
-        onChange={(v) => !locked && setSource(v ?? "")}
-        beforeMount={defineTheme}
-        onMount={onMount}
-        loading={<div className="p-4 font-mono text-[12px] text-subtle">loading editor…</div>}
-        options={{
-          readOnly: locked,
-          domReadOnly: locked,
-          minimap: { enabled: false },
-          fontFamily: "var(--font-mono), ui-monospace, monospace",
-          fontSize,
-          lineHeight: Math.round(fontSize * 1.55),
-          glyphMargin: true,
-          lineNumbersMinChars: 3,
-          lineDecorationsWidth: 6,
-          scrollBeyondLastLine: false,
-          renderLineHighlight: "none",
-          padding: { top: 12, bottom: 12 },
-          automaticLayout: true,
-          tabSize: 4,
-          smoothScrolling: true,
-          overviewRulerLanes: 0,
-          hideCursorInOverviewRuler: true,
-          scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
-          fixedOverflowWidgets: true,
-          // one accent colour only: no rainbow brackets
-          bracketPairColorization: { enabled: false },
-          guides: { bracketPairs: false, indentation: true },
-        }}
-      />
+      <div className="min-h-0 flex-1">
+        <Editor
+          height="100%"
+          language="cpp"
+          theme={theme === "light" ? "tracelab-light" : "tracelab-dark"}
+          value={source}
+          onChange={(v) => !locked && setSource(v ?? "")}
+          beforeMount={defineTheme}
+          onMount={onMount}
+          loading={<div className="p-4 font-mono text-[12px] text-subtle">loading editor…</div>}
+          options={{
+            readOnly: locked,
+            domReadOnly: locked,
+            minimap: { enabled: false },
+            fontFamily: "var(--font-mono), ui-monospace, monospace",
+            fontSize,
+            lineHeight: Math.round(fontSize * 1.55),
+            glyphMargin: true,
+            lineNumbersMinChars: 3,
+            lineDecorationsWidth: 6,
+            scrollBeyondLastLine: false,
+            renderLineHighlight: "none",
+            padding: { top: 12, bottom: 12 },
+            automaticLayout: true,
+            tabSize: 4,
+            smoothScrolling: true,
+            overviewRulerLanes: 0,
+            hideCursorInOverviewRuler: true,
+            scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
+            fixedOverflowWidgets: true,
+            // one accent colour only: no rainbow brackets
+            bracketPairColorization: { enabled: false },
+            guides: { bracketPairs: false, indentation: true },
+          }}
+        />
+      </div>
     </div>
   );
 }

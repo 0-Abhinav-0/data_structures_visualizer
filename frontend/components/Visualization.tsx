@@ -2,7 +2,7 @@
 
 import { StructureType, type StructureState, type TraceEvent, type TraceStep } from "@tracelab/types";
 import { motion } from "framer-motion";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle, Info, Loader2 } from "lucide-react";
 
 import { useMemo } from "react";
 
@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Panel } from "@/components/ui/panel";
 import { analyzeTrace, resolveOverlay, type TraceAnalysis } from "@/lib/analysis";
 import { describeStep } from "@/lib/describe";
+import { errorRows, truncationNotice } from "@/lib/errors";
 import { buildCallStackModel, buildPathModel, collectFrameNames } from "@/lib/views";
 import { useTraceLab } from "@/lib/store";
 import { cn, formatValue } from "@/lib/utils";
@@ -33,17 +34,35 @@ function ErrorBanner() {
   const error = useTraceLab((s) => s.error);
   const trace = useTraceLab((s) => s.trace);
   const setStep = useTraceLab((s) => s.setStep);
+  const requestFocusLine = useTraceLab((s) => s.requestFocusLine);
   if (!error) return null;
   const hasSteps = Boolean(trace?.steps.length);
+  const rows = errorRows(error);
   return (
     <div role="alert" className="flex items-start gap-2.5 rounded-md border border-danger/30 bg-danger/10 px-3 py-2.5">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
       <div className="min-w-0 flex-1 space-y-1">
         <p className="text-[13px] font-medium text-danger">
           {PHASE_LABEL[error.phase] ?? "Error"}
-          {error.line ? <span className="ml-2 font-mono text-[12px] font-normal">line {error.line}</span> : null}
+          {rows.length > 1 && <span className="ml-2 text-[12px] font-normal">{rows.length} problems</span>}
         </p>
-        <pre className="whitespace-pre-wrap break-words font-mono text-[12px] leading-5 text-fg/90">{error.message}</pre>
+        <ul className="space-y-0.5">
+          {rows.map((r, i) => (
+            <li key={i} className="flex items-baseline gap-2 font-mono text-[12px] leading-5 text-fg/90">
+              {r.line ? (
+                <button
+                  type="button"
+                  onClick={() => requestFocusLine(r.line!)}
+                  className="shrink-0 rounded-sm text-danger underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/50"
+                  title={`Show line ${r.line} in the editor`}
+                >
+                  L{r.line}
+                </button>
+              ) : null}
+              <span className="min-w-0 whitespace-pre-wrap break-words">{r.text}</span>
+            </li>
+          ))}
+        </ul>
       </div>
       {hasSteps && (
         <button
@@ -53,6 +72,28 @@ function ErrorBanner() {
           Go to last step
         </button>
       )}
+    </div>
+  );
+}
+
+/** A trace that stopped early says so plainly (spec: "a clear UI notice"). */
+function TruncationBanner() {
+  const trace = useTraceLab((s) => s.trace);
+  const maxSteps = useTraceLab((s) => s.limits.max_steps);
+  const setStep = useTraceLab((s) => s.setStep);
+  if (!trace) return null;
+  const text = truncationNotice(trace, maxSteps);
+  if (!text) return null;
+  return (
+    <div role="status" className="flex items-start gap-2.5 rounded-md border border-accent/30 bg-accent-soft px-3 py-2.5">
+      <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+      <p className="min-w-0 flex-1 text-[12.5px] leading-5 text-fg/90">{text}</p>
+      <button
+        className="shrink-0 text-[12px] text-muted underline-offset-2 hover:text-fg hover:underline"
+        onClick={() => setStep(trace.steps.length - 1)}
+      >
+        Go to last step
+      </button>
     </div>
   );
 }
@@ -341,6 +382,7 @@ export function Visualization() {
   return (
     <div className="space-y-3">
       <ErrorBanner />
+      <TruncationBanner />
       <StepStoryBar step={step} prev={prev} />
       {primaryState && <StructurePanel state={primaryState} ctx={ctx} primary />}
       {secondary.length > 0 && (

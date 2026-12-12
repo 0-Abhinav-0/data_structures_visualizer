@@ -15,9 +15,13 @@
   --accent-fg: 0 0% 100%;
   --hit: 152 69% 38%;
   --danger: 0 72% 51%;
+  --editor: 0 0% 100%;
+  color-scheme: light;
 }
 
 .dark {
+  --editor: 240 10% 4%;
+  color-scheme: dark;
   --bg: 240 10% 4%;
   --panel: 240 6% 7%;
   --raised: 240 5% 11%;

@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.0.0: Phase 5, polish (v1 complete) (2026-12-12)
+
+All five phases of the v1 build order are done.
+
+### Added
+- **Keyboard shortcuts**: ← / → step, Shift+← / → move 10 steps, Space
+  play/pause, Home / End first/last step. They never fire while typing in a
+  field, inside the code editor, with Ctrl/Alt/Cmd held, or on widgets that use
+  those keys themselves (menus, sliders, the resize divider). A keyboard button
+  in the player lists them.
+- **Jump to step**: the step number in the player is editable: type a number
+  and press Enter (out-of-range values clamp; Escape cancels).
+- **Light / dark theme** toggle in the top bar (dark stays the default). The
+  choice is remembered and applied before the first paint, so there is no dark
+  flash; the code editor has a matching light theme.
+- **Export trace as JSON** (top bar, during replay): a versioned file
+  `{format: "tracelab-trace", version: 1, exported_at, request, response}` with
+  the exact request and every step.
+- **Error states**: compile errors list every problem with a clickable `L12`
+  link and mark every reported line red; runtime errors link their line; a trace
+  that stops early shows a plain-language notice ("it reached the 5,000-step
+  limit… Raise max steps under Input → Advanced"), without duplicating the
+  time-limit error.
+- **Editor header strip** ("main.cpp", read-only state, A− / A+) replaces the
+  floating toolbar, which could cover code.
+- **Browser end-to-end suite in the repo**: `frontend/e2e`, `npm run e2e`.
+  89 checks across 6 suites (flow, sync, layout in both themes at 5 sizes,
+  renderers, views, polish), with screenshots in `e2e/out/`.
+
+### Fixed
+- Escape in the step box committed the discarded number instead of
+  cancelling.
+
+### Verified
+- Backend: 43 passed in Docker. Frontend: type check, lint, 35 unit tests.
+- Browser: 89/89 e2e checks, runner exit code 0; screenshots of both themes
+  reviewed.
+- learn.txt #60–#66.
+
 ## 0.4.0: Phase 4, call stack and backtracking path views (2026-12-12)
 
 ### Added

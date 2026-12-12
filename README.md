@@ -6,10 +6,19 @@ it in a sandbox, records every step, and replays it, showing **what changes at
 each line**: cells written, cache hits, stack pushes, map inserts, call frames
 nesting and popping.
 
-> **Status: Phase 4 complete (runtime views).** Every v1 structure has an
-> animated renderer, and the call stack and backtracking path views are live,
-> verified in the browser against the real Docker sandbox. Next: Phase 5
-> (polish). See [CHANGELOG.md](CHANGELOG.md) and [learn.txt](learn.txt).
+> **Status: v1 complete (1.0.0).** All five build phases are done: tracer and
+> sandbox, UI, every v1 structure renderer, call stack and backtracking path
+> views, and polish (keyboard, themes, export, error states). See
+> [CHANGELOG.md](CHANGELOG.md) and [learn.txt](learn.txt).
+>
+> | Key | Action |
+> |---|---|
+> | → / ← | next / previous step (Shift: 10 steps) |
+> | Space | play / pause |
+> | Home / End | first / last step |
+>
+> Type a step number in the player to jump there. Toggle light/dark in the top
+> bar; **Export** downloads the trace as JSON.
 
 ## Reading the renderers
 
@@ -114,6 +123,23 @@ TRACELAB_EXECUTOR=docker pytest     # same, inside the real sandbox, + isolation
 
 cd ../frontend && npx vitest run    # trace-analysis unit tests (real trace fixtures)
 ```
+
+**Browser end-to-end suite** (89 checks; needs the UI + API running and a
+local Chrome or Edge):
+
+```bash
+cd frontend
+npm run e2e                          # against http://127.0.0.1:3000 + :8000
+npm run e2e -- views polish          # only some suites
+TRACELAB_UI_URL=http://127.0.0.1:3001 TRACELAB_API_URL=http://127.0.0.1:8001 npm run e2e
+```
+
+Suites: `flow`, `sync`, `layout` (both themes × 5 window sizes), `renderers`,
+`views`, `polish`. Screenshots go to `frontend/e2e/out/`; the exit code is 1 on
+any failure. Set `CHROME_PATH` if the browser isn't found.
+
+If you run `npm run dev` while building, give the build its own folder so the
+two don't overwrite each other: `NEXT_DIST_DIR=.next-test npm run build`.
 
 On Windows, Docker Desktop with the WSL 2 backend works. If `docker` isn't found
 in an already-open terminal, open a new one so it picks up the updated PATH.

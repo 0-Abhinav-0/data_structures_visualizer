@@ -654,6 +654,84 @@ PHASE 4: CALL STACK + BACKTRACKING PATH VIEWS
 
 
 ------------------------------------------------------------------------
+PHASE 5: POLISH
+------------------------------------------------------------------------
+
+#60 A server file importing from a "use client" module
+  SYMPTOM  Caught on review before building: layout.tsx (a server
+           component) imported THEME_BOOT_SCRIPT from lib/theme.ts, which
+           starts with "use client".
+  CAUSE    In Next.js, a server import from a client module yields a client
+           reference, not the actual value, so the inline script would
+           have been wrong.
+  FIX      Constants moved to a plain module (lib/theme-boot.ts) that both
+           sides import.
+  LESSON   Keep shared constants out of "use client" files; check the
+           server/client boundary whenever a server file imports.
+
+#61 Escape-to-cancel jumped anyway
+  SYMPTOM  e2e: type "3" in the step box, press Escape: it jumped to step
+           3 instead of cancelling.
+  CAUSE    Escape cleared the draft and blurred the field; onBlur commits
+           the draft, but the cleared state wasn't visible yet inside the
+           same event, so it committed the discarded "3".
+  FIX      A ref flag set by Escape that the blur handler checks first.
+  LESSON   React state set in a handler isn't visible to another handler in
+           the same tick. Use a ref for "this event already decided".
+
+#62 A test waited on Monaco's hidden alert (third too-broad selector)
+  SYMPTOM  Compile-error check found no rows; its screenshot showed the app
+           still "Tracing".
+  CAUSE    waitForSelector('[role="alert"]') matched Monaco's own hidden
+           screen-reader alert region immediately. Same family as #48 and
+           #55.
+  FIX      Every alert/status lookup is scoped to the Visualization
+           section.
+  LESSON   Third time: third-party widgets use the same roles and classes.
+           Scope every selector to our own container by default, not as a
+           fix after it breaks.
+
+#63 A test started from the wrong state
+  SYMPTOM  The compile-error test showed "Backtracking path variable
+           `queens` does not appear in the source".
+  CAUSE    It reused the previous example's views (4-Queens). The app was
+           right to validate before compiling; the test setup was wrong.
+  FIX      The test starts from a clean setup (no structures, no views).
+  LESSON   Each test scenario must set up its own state; leftovers from
+           the previous scenario make failures misleading.
+
+#64 The editor's floating toolbar covered code
+  SYMPTOM  Screenshots: "read-only" and A−/A+ sat on top of the ends of
+           code lines (e.g. `#include <bits/s` on a phone).
+  CAUSE    An absolutely positioned overlay inside the editor area.
+  FIX      A real header strip above the editor ("main.cpp" + controls);
+           nothing overlaps code at any size.
+  LESSON   Overlays on content are fine only if they never cover content.
+           Prefer layout space over floating.
+
+#65 A test run that tested nothing
+  SYMPTOM  "exit=1" with no PASS/FAIL lines.
+  CAUSE    The production build took > 10 min (it competed for CPU with
+           the user's `npm run dev`, which recompiles on every file save);
+           the tool moved it to the background, and the next commands
+           started a server with no build behind it. The exit code was
+           grep's, not the runner's.
+  FIX      Confirm the build finished (BUILD_ID present) and that both
+           servers answer 200 before running; capture the runner's own
+           exit code.
+  LESSON   Verify preconditions before trusting a result, and know whose
+           exit code you're reading in a pipeline.
+
+#66 I wrote a log file outside the project (again)
+  SYMPTOM  e2e-run.log appeared in d:/coding/OPENCODE_proj.
+  CAUSE    A relative path (../../) from the frontend folder pointed one
+           level too high. Same class of mistake as #52.
+  FIX      Deleted immediately; temporary files go to the session
+           scratchpad only.
+  LESSON   Don't hand-write ../../ paths for temporary output; use one
+           known scratch location every time.
+
+------------------------------------------------------------------------
 OPEN ITEMS / THINGS TO WATCH
 ------------------------------------------------------------------------
 - T2 uses a stand-in DP (Ninja's training) because the original
@@ -665,8 +743,11 @@ OPEN ITEMS / THINGS TO WATCH
 - Monaco loads from a CDN (jsDelivr) at runtime, so the editor needs
   internet access. Bundling Monaco locally in Next 14 needs extra webpack
   work; revisit if offline use matters.
-- The UI end-to-end scripts (puppeteer: flow, sync, layout, Phase 3
-  renderers 21 checks, Phase 4 views 18 checks) live outside the repo;
-  move them into the repo as automated e2e tests in Phase 5.
+- DONE in Phase 5: the browser checks now live in the repo
+  (frontend/e2e, `npm run e2e`, 89 checks across 6 suites).
+- The e2e suite needs a running UI + API and a local Chrome/Edge; it isn't
+  wired into a CI service yet.
+- Class-only mode (LeetCode-style `class Solution` without main) is v2 in
+  the spec; users currently add a small main() themselves.
 - Queue/stack items that are pairs display as [a,b]: a pair and a
   2-element vector look the same in the trace.

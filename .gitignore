@@ -27,3 +27,6 @@ prog
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# browser e2e screenshots
+frontend/e2e/out/
