@@ -47,6 +47,17 @@ V1_STRUCTURE_TYPES = {
     StructureType.HASH_SET,
 }
 
+# enabled in 2.0.0 (approved by the project owner)
+V2_STRUCTURE_TYPES = {
+    StructureType.LINKED_LIST,
+    StructureType.TREE_BINARY,
+    StructureType.GRAPH,
+    StructureType.HEAP,
+    StructureType.RECURSION_TREE,
+}
+
+SUPPORTED_STRUCTURE_TYPES = V1_STRUCTURE_TYPES | V2_STRUCTURE_TYPES
+
 
 class ViewType(str, Enum):
     CALL_STACK = "call_stack"

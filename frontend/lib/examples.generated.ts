@@ -353,5 +353,137 @@ export const EXAMPLES: Example[] = [
       "memory_mb": 256,
       "max_steps": 5000
     }
+  },
+  {
+    "id": "t14_reverse_list",
+    "label": "Linked list: reverse in place",
+    "description": "Linked list: build it, then reverse it in place with prev / curr / nxt pointers",
+    "std": "c++17",
+    "source": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct ListNode {\n    int val;\n    ListNode* next;\n    ListNode(int v) : val(v), next(nullptr) {}\n};\n\n// Reverse a singly linked list in place with three pointers.\nListNode* reverseList(ListNode* head) {\n    ListNode* prev = nullptr;\n    ListNode* curr = head;\n    while (curr) {\n        ListNode* nxt = curr->next;\n        curr->next = prev;\n        prev = curr;\n        curr = nxt;\n    }\n    return prev;\n}\n\nint main() {\n    int n;\n    cin >> n;\n    ListNode* head = nullptr;\n    ListNode* tail = nullptr;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        ListNode* node = new ListNode(x);\n        if (!head) head = node;\n        else tail->next = node;\n        tail = node;\n    }\n    head = reverseList(head);\n    for (ListNode* p = head; p; p = p->next) cout << p->val << \" \";\n    cout << endl;\n    return 0;\n}\n",
+    "stdin": "4\n1 2 3 4\n",
+    "structures": [
+      {
+        "type": "linked_list",
+        "hint_variable": "head",
+        "primary": true
+      }
+    ],
+    "views": [],
+    "watch": [],
+    "limits": {
+      "time_ms": 2000,
+      "memory_mb": 256,
+      "max_steps": 5000
+    }
+  },
+  {
+    "id": "t15_bst",
+    "label": "Binary tree: BST insert + in-order",
+    "description": "Binary search tree: inserts grow the tree, then an in-order walk visits it",
+    "std": "c++17",
+    "source": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode* left;\n    TreeNode* right;\n    TreeNode(int v) : val(v), left(nullptr), right(nullptr) {}\n};\n\n// Insert into a binary search tree.\nTreeNode* insert(TreeNode* root, int v) {\n    if (!root) return new TreeNode(v);\n    if (v < root->val) root->left = insert(root->left, v);\n    else root->right = insert(root->right, v);\n    return root;\n}\n\n// In-order traversal: left, node, right (gives sorted order).\nvoid inorder(TreeNode* root, vector<int>& out) {\n    if (!root) return;\n    inorder(root->left, out);\n    out.push_back(root->val);\n    inorder(root->right, out);\n}\n\nint main() {\n    int n;\n    cin >> n;\n    TreeNode* root = nullptr;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        root = insert(root, x);\n    }\n    vector<int> out;\n    inorder(root, out);\n    for (int x : out) cout << x << \" \";\n    cout << endl;\n    return 0;\n}\n",
+    "stdin": "5\n4 2 6 1 3\n",
+    "structures": [
+      {
+        "type": "tree_binary",
+        "hint_variable": "root",
+        "primary": true
+      },
+      {
+        "type": "array_1d",
+        "hint_variable": "out"
+      }
+    ],
+    "views": [
+      {
+        "type": "call_stack",
+        "include": [
+          "main",
+          "insert",
+          "inorder"
+        ]
+      }
+    ],
+    "watch": [],
+    "limits": {
+      "time_ms": 2000,
+      "memory_mb": 256,
+      "max_steps": 5000
+    }
+  },
+  {
+    "id": "t16_graph_bfs",
+    "label": "Graph: BFS distances",
+    "description": "Graph BFS: edges appear as the graph is built, distances fill in from node 0",
+    "std": "c++17",
+    "source": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Shortest distances from node 0 in an unweighted graph (BFS).\nint main() {\n    int n, m;\n    cin >> n >> m;\n    vector<vector<int>> adj(n);\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n    vector<int> dist(n, -1);\n    queue<int> q;\n    dist[0] = 0;\n    q.push(0);\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        for (int v : adj[u]) {\n            if (dist[v] == -1) {\n                dist[v] = dist[u] + 1;\n                q.push(v);\n            }\n        }\n    }\n    for (int d : dist) cout << d << \" \";\n    cout << endl;\n    return 0;\n}\n",
+    "stdin": "6 7\n0 1\n0 2\n1 3\n2 3\n3 4\n4 5\n2 5\n",
+    "structures": [
+      {
+        "type": "graph",
+        "hint_variable": "adj",
+        "overlay": "distance",
+        "primary": true
+      },
+      {
+        "type": "queue",
+        "hint_variable": "q"
+      }
+    ],
+    "views": [],
+    "watch": [],
+    "limits": {
+      "time_ms": 2000,
+      "memory_mb": 256,
+      "max_steps": 5000
+    }
+  },
+  {
+    "id": "t17_heap_kth",
+    "label": "Heap: k-th largest (min-heap)",
+    "description": "Heap (priority_queue, min-heap): pushes sift up, pops remove the smallest",
+    "std": "c++17",
+    "source": "#include <bits/stdc++.h>\nusing namespace std;\n\n// k-th largest number with a min-heap of size k.\nint main() {\n    int n, k;\n    cin >> n >> k;\n    priority_queue<int, vector<int>, greater<int>> pq;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        pq.push(x);\n        if ((int)pq.size() > k) pq.pop();\n    }\n    cout << pq.top() << endl;\n    return 0;\n}\n",
+    "stdin": "7 3\n5 1 9 3 7 8 2\n",
+    "structures": [
+      {
+        "type": "heap",
+        "hint_variable": "pq",
+        "primary": true
+      }
+    ],
+    "views": [],
+    "watch": [],
+    "limits": {
+      "time_ms": 2000,
+      "memory_mb": 256,
+      "max_steps": 5000
+    }
+  },
+  {
+    "id": "t18_fib_tree",
+    "label": "Recursion tree: Fibonacci",
+    "description": "Recursion tree: every fib(n) call becomes a node; returns fill in its value",
+    "std": "c++17",
+    "source": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Plain recursive Fibonacci: every call branches into two smaller calls.\nint fib(int n) {\n    if (n < 2) return n;\n    return fib(n - 1) + fib(n - 2);\n}\n\nint main() {\n    int n;\n    cin >> n;\n    cout << fib(n) << endl;\n    return 0;\n}\n",
+    "stdin": "4\n",
+    "structures": [
+      {
+        "type": "recursion_tree",
+        "hint_variable": "fib",
+        "primary": true
+      }
+    ],
+    "views": [
+      {
+        "type": "call_stack"
+      }
+    ],
+    "watch": [],
+    "limits": {
+      "time_ms": 2000,
+      "memory_mb": 256,
+      "max_steps": 5000
+    }
   }
 ] as Example[];

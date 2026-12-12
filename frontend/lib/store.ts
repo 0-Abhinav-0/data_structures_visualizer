@@ -280,14 +280,20 @@ export const useTraceLab = create<State>((set, get) => ({
   },
 }));
 
-export const V1_TYPES: { type: StructureType; label: string }[] = [
-  { type: StructureType.ARRAY_1D, label: "Array 1D" },
-  { type: StructureType.ARRAY_2D, label: "Array 2D / grid" },
-  { type: StructureType.STRING, label: "String" },
-  { type: StructureType.DP_1D, label: "DP 1D" },
-  { type: StructureType.DP_2D, label: "DP 2D" },
-  { type: StructureType.STACK, label: "Stack" },
-  { type: StructureType.QUEUE, label: "Queue" },
-  { type: StructureType.HASH_MAP, label: "Hash map" },
-  { type: StructureType.HASH_SET, label: "Hash set" },
+/** Structure types offered in the UI (v1 + the v2 types enabled in 2.0.0). */
+export const STRUCTURE_OPTIONS: { type: StructureType; label: string; group: "v1" | "v2" }[] = [
+  { type: StructureType.ARRAY_1D, label: "Array 1D", group: "v1" },
+  { type: StructureType.ARRAY_2D, label: "Array 2D / grid", group: "v1" },
+  { type: StructureType.STRING, label: "String", group: "v1" },
+  { type: StructureType.DP_1D, label: "DP 1D", group: "v1" },
+  { type: StructureType.DP_2D, label: "DP 2D", group: "v1" },
+  { type: StructureType.STACK, label: "Stack", group: "v1" },
+  { type: StructureType.QUEUE, label: "Queue", group: "v1" },
+  { type: StructureType.HASH_MAP, label: "Hash map", group: "v1" },
+  { type: StructureType.HASH_SET, label: "Hash set", group: "v1" },
+  { type: StructureType.LINKED_LIST, label: "Linked list", group: "v2" },
+  { type: StructureType.TREE_BINARY, label: "Binary tree", group: "v2" },
+  { type: StructureType.GRAPH, label: "Graph", group: "v2" },
+  { type: StructureType.HEAP, label: "Heap / priority queue", group: "v2" },
+  { type: StructureType.RECURSION_TREE, label: "Recursion tree", group: "v2" },
 ];

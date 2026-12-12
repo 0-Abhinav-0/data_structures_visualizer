@@ -1,5 +1,72 @@
 # Changelog
 
+## 2.0.0: Linked list, binary tree, graph, heap, recursion tree (2026-12-12)
+
+Five structures from the spec's v2 list, enabled with the project owner's
+approval. Union-find, trie and bitmask (v2) and segment tree (v3) stay off.
+
+### Added
+- **Linked list** (`ListNode* head`, or `std::list`): one row per chain of
+  `next` links; the hinted variable and the running call's pointers (`curr`,
+  `prev`, `nxt`…) are tags on their nodes, pointers to null are listed. While
+  reversing, the detached part stays visible as its own row. Changed links light
+  up, new nodes fade in; cycles are detected; `doubly` shows prev links.
+- **Binary tree** (`TreeNode* root`): laid out by in-order position. The WHOLE
+  tree is drawn from the outermost `root`; inside recursive calls the call's own
+  pointer is tagged (`root (insert)`) and the path to it is highlighted.
+- **Graph**: adjacency list (`vector<vector<int>>`, `vector<int> adj[N]`,
+  weighted pairs), adjacency map (`map<int, vector<int>>`) or a 0/1 adjacency
+  matrix, on a stable circle layout. New edges draw in; the node whose neighbours
+  are being read is marked "exploring"; directed graphs get arrowheads;
+  overlays from a per-node array: visited, distance (`d=…`), parent
+  (tree edges highlighted), indegree.
+- **Heap / priority queue**: the complete binary tree and the array together;
+  min/max detected from the comparator (`greater<>` → min-heap); top marked;
+  moved slots flash; a pop shows the value that left.
+- **Recursion tree** (hint = the function name, e.g. `fib`): one node per call,
+  built from the trace's call/return history: running (filled), waiting for a
+  child (dashed), returned (`= value`).
+- Five examples: list reversal, BST insert + in-order, graph BFS, k-th largest
+  with a min-heap, Fibonacci recursion tree.
+- Validator: pointer declarations, `std::list`, arrays of adjacency lists,
+  adjacency maps, `priority_queue`, recursive-function detection (also used for
+  "detected: fib" suggestions); clear errors for mismatches.
+- Contract (additive): `V2_STRUCTURE_TYPES`, `SUPPORTED_STRUCTURE_TYPES`, and
+  documented value shapes `LinkedListValue`, `BinaryTreeValue`, `GraphValue`,
+  `HeapValue`, `RecursionTreeValue`.
+
+### Fixed
+- Tracer: a hint could resolve to a same-named global inside the C library
+  (e.g. `root`); global lookups now accept only symbols from main.cpp.
+- Tracer: a constructor's half-built `this` node is never shown.
+- **Reproducible traces**: the same program and input now always give the
+  same trace. Before, a local declared without a value (`int n;`) could show
+  random leftover stack memory (e.g. `n = -921280384`), which also changed
+  step counts between runs. Now:
+  - programs are compiled with `-ftrivial-auto-var-init=zero` (shown in the
+    command line), so leftover memory is never random;
+  - a local appears only once its declaration has actually run, and one
+    declared without an initializer stays hidden until the program writes it;
+  - every execution of such a declaration (each loop iteration, each
+    range-for element) starts fresh: no stale value from the previous
+    iteration and no fake `x: 4 → 0` write from the zero fill;
+  - two variables with the same name in one function are tracked separately.
+- e2e: waits for conditions instead of fixed sleeps, and verifies the example
+  actually loaded (a missed menu click had tested the previous example).
+
+### Verified
+- Backend: 72 tests in Docker, 71 in local mode (v2 acceptance tests check
+  algorithm properties: the reversal keeps all nodes visible, the heap property
+  holds at every step, fib(n) = fib(n-1) + fib(n-2) at every tree node; new
+  tests trace examples twice and require identical results, and pin the
+  hidden-until-written behaviour).
+- Determinism: all 18 examples traced 3× (graph and BST 6–10×), identical.
+- Frontend: type check, lint, 48 unit tests (layouts, change detection on real
+  traces; fixtures regenerated).
+- Browser: 105 checks across 7 suites, 3 full runs in a row; screenshots of
+  all five renderers reviewed.
+- learn.txt #67–#77.
+
 ## 1.0.0: Phase 5, polish (v1 complete) (2026-12-12)
 
 All five phases of the v1 build order are done.

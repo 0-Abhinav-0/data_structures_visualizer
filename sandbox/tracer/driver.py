@@ -49,8 +49,14 @@ def parse_diagnostics(text):
     return errors
 
 
+# Zero-fill automatic variables: an uninitialised local is 0 instead of leftover
+# stack bytes, which ASLR makes random from run to run. Only programs that read
+# a variable before setting it (undefined behaviour) can notice (learn.txt #77).
+ZERO_INIT = "-ftrivial-auto-var-init=zero"
+
+
 def compile_cmd(std, out, syntax_only=False):
-    cmd = ["g++", "-std=" + std, "-g", "-O0", "main.cpp"]
+    cmd = ["g++", "-std=" + std, "-g", "-O0", ZERO_INIT, "main.cpp"]
     if syntax_only:
         return cmd + ["-fsyntax-only"]
     return cmd + [os.path.join(HERE, "prelude.cpp"), "-o", out]

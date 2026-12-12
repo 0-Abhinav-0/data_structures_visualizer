@@ -82,9 +82,69 @@ def test_ordered_flag_mismatch():
     assert not r.ok and "unordered" in r.errors[0].message
 
 
-def test_v2_types_rejected():
-    r = validate(PROGRAM, [hint(StructureType.GRAPH, "arr")], [])
-    assert not r.ok and "not supported in v1" in r.errors[0].message
+def test_v3_types_still_rejected():
+    r = validate(PROGRAM, [hint(StructureType.SEGMENT_TREE, "arr")], [])
+    assert not r.ok and "not supported yet" in r.errors[0].message
+
+
+def test_v2_type_mismatch_is_explained():
+    r = validate(PROGRAM, [hint(StructureType.GRAPH, "arr")], [])  # arr is vector<int>
+    assert not r.ok and "graph expects an adjacency list" in r.errors[0].message
+
+
+V2_PROGRAM = """#include <bits/stdc++.h>
+using namespace std;
+struct ListNode { int val; ListNode* next; };
+struct TreeNode { int val; TreeNode *left, *right; };
+int fib(int n) { return n < 2 ? n : fib(n - 1) + fib(n - 2); }
+int helper(int x) { return x + 1; }
+int main() {
+    ListNode* head = nullptr;
+    TreeNode* root = nullptr;
+    list<int> lst;
+    vector<vector<int>> adj(3);
+    vector<int> g[4];
+    map<int, vector<int>> mg;
+    priority_queue<int> pq;
+    vector<int> hv;
+    return fib(3) + helper(1);
+}
+"""
+
+
+def test_v2_types_accept_their_declarations():
+    r = validate(V2_PROGRAM, [
+        hint(StructureType.LINKED_LIST, "head"),
+        hint(StructureType.LINKED_LIST, "lst"),
+        hint(StructureType.TREE_BINARY, "root"),
+        hint(StructureType.GRAPH, "adj"),
+        hint(StructureType.GRAPH, "g"),
+        hint(StructureType.GRAPH, "mg"),
+        hint(StructureType.HEAP, "pq"),
+        hint(StructureType.HEAP, "hv"),
+        hint(StructureType.RECURSION_TREE, "fib"),
+    ], [])
+    assert r.ok, r.errors
+    assert any("used as a heap" in w.message for w in r.warnings)
+
+
+def test_v2_rejections():
+    bad = [
+        (StructureType.TREE_BINARY, "adj", "tree_binary expects a pointer to a tree node"),
+        (StructureType.LINKED_LIST, "pq", "linked_list expects a pointer to a list node"),
+        (StructureType.RECURSION_TREE, "head", "expects the name of a function"),
+    ]
+    for t, name, msg in bad:
+        r = validate(V2_PROGRAM, [hint(t, name)], [])
+        assert not r.ok and msg in r.errors[0].message, (t, r.errors)
+    w = validate(V2_PROGRAM, [hint(StructureType.RECURSION_TREE, "helper")], [])
+    assert w.ok and "does not seem to call itself" in w.warnings[0].message
+
+
+def test_v2_suggestions():
+    s = validate(V2_PROGRAM, [], []).suggestions
+    assert s["linked_list"] == "head" and s["tree_binary"] == "root"
+    assert s["graph"] == "adj" and s["heap"] == "pq" and s["recursion_tree"] == "fib"
 
 
 def test_backtrack_path_needs_variable():

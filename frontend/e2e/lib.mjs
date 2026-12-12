@@ -97,26 +97,43 @@ export async function waitForTrace(page) {
   await page.waitForFunction(() => Number(document.querySelector("footer")?.dataset.total) > 0, { timeout: 90000 });
 }
 
+/**
+ * Load an example from the menu and VERIFY it loaded before running. Under
+ * load a click could land before the menu rendered, leaving the previous
+ * example in place, and its trace would then be tested (learn.txt #71).
+ */
 export async function loadExample(page, ex, { run = true } = {}) {
   if (await page.$('button[aria-label="Edit"]')) await page.click('button[aria-label="Edit"]');
-  await page.click('[aria-label="Load example"]');
-  await sleep(250);
-  await page.evaluate((label) => [...document.querySelectorAll('[role="option"]')].find((o) => o.textContent.trim().startsWith(label)).click(), ex.label);
-  await sleep(300);
+  const loaded = () =>
+    page.evaluate((label) => document.querySelector('[aria-label="Load example"]')?.textContent.trim().startsWith(label), ex.label);
+  for (let attempt = 0; attempt < 3 && !(await loaded()); attempt++) {
+    await page.click('[aria-label="Load example"]');
+    await page.waitForSelector('[role="option"]', { timeout: 10000 });
+    await page.evaluate((label) => [...document.querySelectorAll('[role="option"]')].find((o) => o.textContent.trim().startsWith(label))?.click(), ex.label);
+    await sleep(300);
+  }
+  if (!(await loaded())) throw new Error(`example "${ex.label}" did not load`);
   if (run) {
     await clickByText(page, "Run", "Re-run");
     await waitForTrace(page);
   }
 }
 
+/**
+ * Move the timeline to step index n and WAIT until the player reports it
+ * (a fixed sleep was flaky under load, learn.txt #70). Then give animations
+ * a moment to settle.
+ */
 export async function gotoStep(page, n) {
+  await page.waitForFunction((n) => Number(document.querySelector("footer")?.dataset.total) > n, { timeout: 30000 }, n);
   await page.evaluate((n) => {
     const r = document.querySelector('footer input[type="range"]');
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(r, String(n));
     r.dispatchEvent(new Event("input", { bubbles: true }));
     r.dispatchEvent(new Event("change", { bubbles: true }));
   }, n);
-  await sleep(450);
+  await page.waitForFunction((n) => Number(document.querySelector("footer")?.dataset.step) === n + 1, { timeout: 10000 }, n);
+  await sleep(350);
 }
 
 /** A visualization panel by its own header title (scoped: never an outer section). */

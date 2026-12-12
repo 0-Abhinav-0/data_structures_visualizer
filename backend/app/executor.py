@@ -198,5 +198,5 @@ def get_executor():
 
 
 def display_command(std: str) -> str:
-    return (f"g++ -std={std} -g -O0 main.cpp prelude.cpp -o prog && "
+    return (f"g++ -std={std} -g -O0 -ftrivial-auto-var-init=zero main.cpp prelude.cpp -o prog && "
             "gdb -batch -x trace.py ./prog")

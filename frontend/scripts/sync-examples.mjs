@@ -22,6 +22,11 @@ const LABELS = {
   t11_unique_paths: "DP 2D: unique paths (tabulation)",
   t12_char_freq: "Ordered map: character counts",
   t13_n_queens: "Backtracking: 4 queens (call stack + path)",
+  t14_reverse_list: "Linked list: reverse in place",
+  t15_bst: "Binary tree: BST insert + in-order",
+  t16_graph_bfs: "Graph: BFS distances",
+  t17_heap_kth: "Heap: k-th largest (min-heap)",
+  t18_fib_tree: "Recursion tree: Fibonacci",
 };
 // menu order: by test number, not alphabetically (t10 after t9)
 const num = (f) => Number(f.match(/^t(\d+)_/)[1]);

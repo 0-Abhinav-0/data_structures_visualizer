@@ -11,7 +11,7 @@ import puppeteer from "puppeteer-core";
 
 import { config } from "./lib.mjs";
 
-const ALL = ["flow", "sync", "layout", "renderers", "views", "polish"];
+const ALL = ["flow", "sync", "layout", "renderers", "views", "polish", "v2"];
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith("-"));
 const suites = wanted.length ? wanted : ALL;
 for (const s of suites) if (!ALL.includes(s)) throw new Error(`unknown suite "${s}" (have: ${ALL.join(", ")})`);
@@ -31,13 +31,14 @@ for (const [name, url] of [["UI", config.ui], ["API", `${config.api}/api/health`
 }
 
 console.log(`TraceLab e2e: UI ${config.ui}, API ${config.api}`);
-const browser = await puppeteer.launch({ executablePath: config.chrome, headless: true });
 const all = [];
 const started = Date.now();
-try {
+{
   for (const name of suites) {
     console.log(`\n▸ ${name}`);
     const mod = await import(`./suites/${name}.mjs`);
+    // a fresh browser per suite: one browser crash can't take the remaining suites down
+    const browser = await puppeteer.launch({ executablePath: config.chrome, headless: true });
     try {
       const { results, problems } = await mod.default(browser);
       all.push(...results);
@@ -51,10 +52,10 @@ try {
     } catch (e) {
       all.push({ suite: name, label: "suite crashed", ok: false, detail: e.stack ?? String(e) });
       console.log(`  FAIL  suite crashed — ${e.message}`);
+    } finally {
+      await browser.close().catch(() => {});
     }
   }
-} finally {
-  await browser.close();
 }
 
 const failed = all.filter((r) => !r.ok);

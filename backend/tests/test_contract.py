@@ -20,6 +20,20 @@ def test_view_type_matches_ts():
     assert ts_enum("ViewType") == {m.name: m.value for m in ViewType}
 
 
+def ts_list(name: str) -> set[str]:
+    body = re.search(r"export const %s: readonly StructureType\[\] = \[(.*?)\]" % name, TS, re.S).group(1)
+    return {StructureType[m].value for m in re.findall(r"StructureType\.(\w+)", body)}
+
+
+def test_supported_types_match_ts():
+    from app.schema import SUPPORTED_STRUCTURE_TYPES, V1_STRUCTURE_TYPES, V2_STRUCTURE_TYPES
+
+    assert ts_list("V1_STRUCTURE_TYPES") == {t.value for t in V1_STRUCTURE_TYPES}
+    assert ts_list("V2_STRUCTURE_TYPES") == {t.value for t in V2_STRUCTURE_TYPES}
+    assert {t.value for t in SUPPORTED_STRUCTURE_TYPES} == ts_list("V1_STRUCTURE_TYPES") | ts_list("V2_STRUCTURE_TYPES")
+    assert StructureType.SEGMENT_TREE not in SUPPORTED_STRUCTURE_TYPES  # v3 stays off
+
+
 def test_event_kinds_match_ts():
     union = re.search(r"export type TraceEvent =(.*?);\n", TS, re.S).group(1)
     kinds = set(re.findall(r"\"(\w+)\"", re.sub(r"name: string|frame: CallFrame", "", union)))

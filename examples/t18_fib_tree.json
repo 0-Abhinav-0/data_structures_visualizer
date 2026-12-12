@@ -1,0 +1,8 @@
+{
+  "description": "Recursion tree: every fib(n) call becomes a node; returns fill in its value",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t18_fib_tree.cpp", "stdin": "4\n",
+  "structures": [{"type": "recursion_tree", "hint_variable": "fib", "primary": true}],
+  "views": [{"type": "call_stack"}], "watch": [],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

@@ -109,6 +109,14 @@ body {
   border-radius: 2px;
 }
 
+/* SVG labels stay readable where edges pass behind them. */
+.tl-halo {
+  paint-order: stroke;
+  stroke: hsl(var(--panel));
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
 /* DP dependency arrows draw in (paths use pathLength="1"). */
 .tl-draw {
   stroke-dasharray: 1;

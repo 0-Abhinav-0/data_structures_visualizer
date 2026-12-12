@@ -31,7 +31,7 @@ export enum StructureType {
   SEGMENT_TREE = "segment_tree",
 }
 
-/** Structure types the v1 tracer and UI support. Everything else is rejected by /api/validate. */
+/** Structure types of the v1 build. */
 export const V1_STRUCTURE_TYPES: readonly StructureType[] = [
   StructureType.ARRAY_1D,
   StructureType.ARRAY_2D,
@@ -43,6 +43,66 @@ export const V1_STRUCTURE_TYPES: readonly StructureType[] = [
   StructureType.HASH_MAP,
   StructureType.HASH_SET,
 ] as const;
+
+/** v2 types enabled in 2.0.0 (approved by the project owner). */
+export const V2_STRUCTURE_TYPES: readonly StructureType[] = [
+  StructureType.LINKED_LIST,
+  StructureType.TREE_BINARY,
+  StructureType.GRAPH,
+  StructureType.HEAP,
+  StructureType.RECURSION_TREE,
+] as const;
+
+/** Everything the tracer and UI support. Other types are rejected by /api/validate. */
+export const SUPPORTED_STRUCTURE_TYPES: readonly StructureType[] = [...V1_STRUCTURE_TYPES, ...V2_STRUCTURE_TYPES];
+
+// ---------- v2 structure values (StructureState.value) ----------
+/** Node ids are memory addresses ("0x55..."), stable while the node lives. */
+export interface LinkedListValue {
+  nodes: { id: string; val: unknown; next: string | null; prev?: string | null }[];
+  /** the hinted variable (outermost frame), e.g. main's `head` */
+  anchor: string | null;
+  /** pointer variables of the running call (curr, prev, nxt…) → node id or null */
+  pointers: Record<string, string | null>;
+  frame_fn: string;
+  doubly: boolean;
+  cycle: boolean;
+  truncated: boolean;
+}
+
+export interface BinaryTreeValue {
+  nodes: { id: string; val: unknown; left: string | null; right: string | null }[];
+  anchor: string | null;
+  pointers: Record<string, string | null>;
+  frame_fn: string;
+  truncated: boolean;
+}
+
+export interface GraphValue {
+  /** node ids 0..n-1 (adjacency list / matrix) or map keys */
+  nodes: (number | string)[];
+  edges: { u: number | string; v: number | string; w?: unknown }[];
+  directed: boolean;
+  format: "list" | "matrix" | "map";
+}
+
+export interface HeapValue {
+  /** array order of the underlying container (index 0 = top) */
+  items: unknown[];
+  order: "max" | "min";
+}
+
+export interface RecursionTreeValue {
+  fn: string;
+  nodes: {
+    id: number; // frame_id
+    parent: number | null;
+    args: Record<string, unknown>;
+    state: "running" | "waiting" | "done";
+    ret?: unknown;
+  }[];
+  truncated: boolean;
+}
 
 // ---------- VIEWS (runtime state panels, NOT user variables) ----------
 export enum ViewType {
@@ -103,6 +163,11 @@ export interface TraceRequest {
  *   queue                 → any[]          (front → back)
  *   hash_map              → [key, value][]  (std::map: sorted by key)
  *   hash_set              → any[]
+ *   linked_list           → LinkedListValue
+ *   tree_binary           → BinaryTreeValue
+ *   graph                 → GraphValue
+ *   heap                  → HeapValue
+ *   recursion_tree        → RecursionTreeValue (hint_variable = function name)
  *
  * `in_scope: false` means the variable is not visible at this step; the UI
  * must show "not found in scope at this step" and never fake data.

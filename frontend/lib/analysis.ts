@@ -33,6 +33,10 @@ export interface TraceAnalysis {
   keyOrder: Map<string, Map<string, number>>;
   /** structure → widest cell text in characters, for a stable grid layout */
   maxText: Map<string, number>;
+  /** graph → directed? decided once, from its last in-scope snapshot */
+  graphDirected: Map<string, boolean>;
+  /** graph → most nodes ever, so the circle layout never jumps */
+  graphNodes: Map<string, number>;
 }
 
 const DP_TYPES = new Set<string>([StructureType.DP_1D, StructureType.DP_2D]);
@@ -226,7 +230,22 @@ export function analyzeTrace(steps: TraceStep[]): TraceAnalysis {
     maxText.set(name, widest);
   }
 
-  return { deps, base, seqIds, keyOrder, maxText };
+  const graphDirected = new Map<string, boolean>();
+  const graphNodes = new Map<string, number>();
+  for (const [name, first] of types) {
+    if (first.type !== StructureType.GRAPH) continue;
+    let max = 0;
+    for (const step of steps) {
+      const st = step.structures[name];
+      if (!st?.in_scope || !st.value) continue;
+      const g = st.value as { nodes: unknown[]; directed: boolean };
+      max = Math.max(max, g.nodes.length);
+      graphDirected.set(name, g.directed);
+    }
+    graphNodes.set(name, max);
+  }
+
+  return { deps, base, seqIds, keyOrder, maxText, graphDirected, graphNodes };
 }
 
 // ---------------------------------------------------------------------------

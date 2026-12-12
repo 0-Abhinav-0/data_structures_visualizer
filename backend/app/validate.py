@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from .schema import (
-    V1_STRUCTURE_TYPES,
+    SUPPORTED_STRUCTURE_TYPES,
     StructureHint,
     StructureType,
     ValidateIssue,
@@ -35,13 +35,14 @@ class Decl:
     line: int
     type_text: str  # e.g. "vector<vector<int>>", "int", "auto"
     dims: int  # trailing C-array dimensions: int a[3][4] -> 2
+    ptr: bool = False  # declared as a pointer: `ListNode* head`
 
     @property
     def kind(self) -> str:
-        return classify(self.type_text, self.dims)
+        return classify(self.type_text, self.dims, self.ptr)
 
     def pretty(self) -> str:
-        return self.type_text + "".join("[]" for _ in range(self.dims))
+        return self.type_text + ("*" if self.ptr else "") + "".join("[]" for _ in range(self.dims))
 
 
 def strip_code(source: str) -> list[str]:
@@ -143,7 +144,7 @@ def find_declarations(code_lines: list[str], name: str) -> list[Decl]:
                     break
                 dims += 1
                 rest = rest[mm.end():]
-            decls.append(Decl(ln, t, dims))
+            decls.append(Decl(ln, t, dims, ptr=before.rstrip().rstrip("&").rstrip().endswith("*")))
     return decls
 
 
@@ -152,12 +153,16 @@ def _norm(t: str) -> str:
     return re.sub(r"^(const|static|constexpr|inline)", "", t)
 
 
-def classify(type_text: str, dims: int) -> str:
+def classify(type_text: str, dims: int, ptr: bool = False) -> str:
     t = _norm(type_text)
     base_char = t in ("char", "unsignedchar", "signedchar")
+    if ptr and dims == 0:
+        return "ptr"  # e.g. ListNode* head, TreeNode* root
     if dims >= 2:
         return "rank2"
     if dims == 1:
+        if t.startswith(("vector<", "list<", "set<", "unordered_set<")):
+            return "adjarr"  # vector<int> adj[N]: an array of neighbour lists
         return "chararray" if base_char else "rank1"
     if t == "auto":
         return "unknown"
@@ -181,6 +186,8 @@ def classify(type_text: str, dims: int) -> str:
         return "uset"
     if t.startswith(("set<", "multiset<")):
         return "oset"
+    if t.startswith(("list<", "forward_list<")):
+        return "stdlist"
     if t.startswith(("vector<", "array<")):
         return "rank1"
     if t in ("int", "long", "longlong", "unsigned", "unsignedint", "short", "char", "bool",
@@ -199,7 +206,13 @@ ACCEPT: dict[StructureType, set[str]] = {
     StructureType.QUEUE: {"queue", "deque"},
     StructureType.HASH_MAP: {"umap", "omap"},
     StructureType.HASH_SET: {"uset", "oset"},
+    # v2
+    StructureType.LINKED_LIST: {"ptr", "stdlist"},
+    StructureType.TREE_BINARY: {"ptr"},
+    StructureType.GRAPH: {"rank2", "adjarr", "umap", "omap"},
+    StructureType.HEAP: {"heap", "rank1"},
 }
+ACCEPT[StructureType.ARRAY_2D] = ACCEPT[StructureType.ARRAY_2D] | {"adjarr"}
 
 EXPECTED_TEXT = {
     StructureType.ARRAY_1D: "a 1-D container (vector<T>, array<T,N> or T[N])",
@@ -211,13 +224,17 @@ EXPECTED_TEXT = {
     StructureType.QUEUE: "a std::queue<T> or std::deque<T>",
     StructureType.HASH_MAP: "an unordered_map<K,V> or map<K,V>",
     StructureType.HASH_SET: "an unordered_set<T> or set<T>",
+    StructureType.LINKED_LIST: "a pointer to a list node (ListNode* head) or a std::list",
+    StructureType.TREE_BINARY: "a pointer to a tree node (TreeNode* root)",
+    StructureType.GRAPH: "an adjacency list (vector<vector<int>>, vector<int> adj[N], map<int, vector<int>>) or a 0/1 adjacency matrix",
+    StructureType.HEAP: "a priority_queue<T> (or a vector used with make_heap)",
 }
 
 KIND_TEXT = {
     "rank1": "1-D", "rank2": "2-D", "chararray": "char array", "string": "string",
     "stack": "stack", "queue": "queue", "deque": "deque", "heap": "priority_queue",
     "umap": "unordered_map", "omap": "map", "uset": "unordered_set", "oset": "set",
-    "scalar": "scalar",
+    "scalar": "scalar", "ptr": "pointer", "stdlist": "std::list", "adjarr": "array of lists",
 }
 
 HEURISTICS: list[tuple[re.Pattern, list[StructureType]]] = [
@@ -229,6 +246,10 @@ HEURISTICS: list[tuple[re.Pattern, list[StructureType]]] = [
     (re.compile(r"^(seen|vis|visited|used)$"), [StructureType.HASH_SET, StructureType.ARRAY_1D]),
     (re.compile(r"^(mp|m|freq|cnt|count|idx|pos)$"), [StructureType.HASH_MAP]),
     (re.compile(r"^(s|str|word|t)$"), [StructureType.STRING]),
+    (re.compile(r"^(head|list|l1|l2|lst)$"), [StructureType.LINKED_LIST]),
+    (re.compile(r"^(root|tree|bst)$"), [StructureType.TREE_BINARY]),
+    (re.compile(r"^(adj|graph|edges|al)$"), [StructureType.GRAPH]),
+    (re.compile(r"^(pq|heap|minheap|maxheap|minHeap|maxHeap)$"), [StructureType.HEAP]),
 ]
 
 
@@ -260,6 +281,35 @@ def suggest(code_lines: list[str]) -> dict[str, str]:
                     continue
                 if kinds & ACCEPT[t]:
                     out[t.value] = name
+    rec = recursive_functions(code_lines)
+    if rec:
+        out[StructureType.RECURSION_TREE.value] = rec[0]
+    return out
+
+
+_FN_DEF = re.compile(r"\b([A-Za-z_]\w*)\s*\(([^;{}]*)\)\s*(?:const\s*)?\{")
+_NOT_FUNCTIONS = KEYWORDS | {"main", "if", "for", "while", "switch", "catch", "sizeof"}
+
+
+def recursive_functions(code_lines: list[str]) -> list[str]:
+    """Functions whose own body calls them again (in definition order)."""
+    joined = "\n".join(code_lines)
+    out = []
+    for m in _FN_DEF.finditer(joined):
+        name = m.group(1)
+        if name in _NOT_FUNCTIONS or name in out:
+            continue
+        # body = from the opening brace to its matching close
+        i, depth = m.end() - 1, 0
+        for j in range(i, len(joined)):
+            if joined[j] == "{":
+                depth += 1
+            elif joined[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    if re.search(r"\b%s\s*\(" % re.escape(name), joined[i:j]):
+                        out.append(name)
+                    break
     return out
 
 
@@ -275,8 +325,8 @@ def validate(source: str, structures: list[StructureHint], views: list[ViewHint]
     seen_names: set[str] = set()
     for h in structures:
         name = h.hint_variable.strip()
-        if h.type not in V1_STRUCTURE_TYPES:
-            errors.append(ValidateIssue(line=None, message=f"{h.type.value} is not supported in v1."))
+        if h.type not in SUPPORTED_STRUCTURE_TYPES:
+            errors.append(ValidateIssue(line=None, message=f"{h.type.value} is not supported yet."))
             continue
         if not name:
             errors.append(ValidateIssue(line=None, message=f"{h.type.value}: hint variable is empty."))
@@ -288,6 +338,15 @@ def validate(source: str, structures: list[StructureHint], views: list[ViewHint]
             errors.append(ValidateIssue(line=None, message=f"`{name}` is selected twice; each variable can have one structure type."))
             continue
         seen_names.add(name)
+        if h.type == StructureType.RECURSION_TREE:
+            # the hint names a recursive FUNCTION, not a variable
+            if not re.search(r"\b%s\s*\([^;{}]*\)\s*(?:const\s*)?\{" % re.escape(name), joined):
+                errors.append(ValidateIssue(line=None, message=(
+                    f"recursion_tree expects the name of a function defined in this program; "
+                    f"no function `{name}(...) {{ … }}` was found.")))
+            elif name not in recursive_functions(code):
+                warnings.append(ValidateIssue(line=None, message=f"`{name}` does not seem to call itself; the tree will have one level."))
+            continue
         if not re.search(r"\b%s\b" % re.escape(name), joined):
             errors.append(ValidateIssue(line=None, message=f"Variable `{name}` ({h.type.value}) does not appear in the source."))
             continue
@@ -322,6 +381,9 @@ def validate(source: str, structures: list[StructureHint], views: list[ViewHint]
                 errors.append(ValidateIssue(line=good[0].line, message=(
                     f"`{name}` is a sorted std::{'map' if h.type == StructureType.HASH_MAP else 'set'} "
                     "but the `ordered` flag is off.")))
+        if h.type == StructureType.HEAP and kinds <= {"rank1"}:
+            warnings.append(ValidateIssue(line=good[0].line, message=(
+                f"`{name}` is a {good[0].pretty()} used as a heap (make_heap/push_heap); index 0 is shown as the top.")))
         if h.type == StructureType.STACK and kinds <= {"rank1", "deque"}:
             warnings.append(ValidateIssue(line=good[0].line, message=(
                 f"`{name}` is a {good[0].pretty()} used as a stack; the last element is shown as top.")))

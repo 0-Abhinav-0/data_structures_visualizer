@@ -1,6 +1,15 @@
 "use client";
 
-import { StructureType, type StructureState, type TraceEvent, type TraceStep } from "@tracelab/types";
+import {
+  StructureType,
+  type BinaryTreeValue,
+  type GraphValue,
+  type HeapValue,
+  type LinkedListValue,
+  type RecursionTreeValue,
+  type StructureState,
+  type TraceStep,
+} from "@tracelab/types";
 import { motion } from "framer-motion";
 import { AlertTriangle, Info, Loader2 } from "lucide-react";
 
@@ -12,6 +21,11 @@ import { KeyedView } from "@/components/renderers/Keyed";
 import { RawValue } from "@/components/renderers/RawValue";
 import { DP1D, StringView } from "@/components/renderers/Row1D";
 import { QueueView, StackView } from "@/components/renderers/Sequence";
+import { BinaryTreeView } from "@/components/renderers/v2/BinaryTreeView";
+import { GraphView } from "@/components/renderers/v2/GraphView";
+import { HeapView } from "@/components/renderers/v2/HeapView";
+import { LinkedListView } from "@/components/renderers/v2/LinkedListView";
+import { RecursionTreeView } from "@/components/renderers/v2/RecursionTreeView";
 import { BacktrackPathView } from "@/components/views/BacktrackPathView";
 import { CallStackView } from "@/components/views/CallStackView";
 import { Badge } from "@/components/ui/badge";
@@ -152,9 +166,35 @@ function StructureBody({ state, ctx }: { state: StructureState; ctx: RenderCtx }
         />
       );
     }
+    // ---- v2 (2.0.0) ----
+    case StructureType.LINKED_LIST:
+      return <LinkedListView state={state} prevValue={prevOf<LinkedListValue>(prev, name)} stepKey={stepIndex} />;
+    case StructureType.TREE_BINARY:
+      return <BinaryTreeView state={state} prevValue={prevOf<BinaryTreeValue>(prev, name)} stepKey={stepIndex} />;
+    case StructureType.GRAPH:
+      return (
+        <GraphView
+          state={state}
+          prevValue={prevOf<GraphValue>(prev, name)}
+          events={events}
+          locals={step.locals}
+          directed={analysis.graphDirected.get(name) ?? (state.value as GraphValue).directed}
+          stableCount={analysis.graphNodes.get(name) ?? 0}
+        />
+      );
+    case StructureType.HEAP:
+      return <HeapView state={state} prevValue={prevOf<HeapValue>(prev, name)} stepKey={stepIndex} />;
+    case StructureType.RECURSION_TREE:
+      return <RecursionTreeView state={state} prevValue={prevOf<RecursionTreeValue>(prev, name)} stepKey={stepIndex} />;
     default:
       return <RawValue state={state} />;
   }
+}
+
+/** The previous step's value of a structure, when it was in scope (for change animations). */
+function prevOf<T>(prev: TraceStep | undefined, name: string): T | undefined {
+  const st = prev?.structures[name];
+  return st?.in_scope && st.value !== null && !st.error ? (st.value as T) : undefined;
 }
 
 function flagLabel(state: StructureState, k: string, v: unknown): string {

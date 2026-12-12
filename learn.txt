@@ -732,6 +732,147 @@ PHASE 5: POLISH
            known scratch location every time.
 
 ------------------------------------------------------------------------
+VERSION 2.0.0: LINKED LIST, BINARY TREE, GRAPH, HEAP, RECURSION TREE
+------------------------------------------------------------------------
+
+#67 A hint name matched a global inside the C library
+  SYMPTOM  Docker only: some BST steps said "expected a tree node pointer…
+           found void *".
+  CAUSE    Before main's `TreeNode* root` was declared, the lookup fell back
+           to global symbols and found a `root` defined inside glibc. gdb's
+           scoped lookup also searches every loaded library.
+  FIX      Globals (and statics) are accepted only if defined in main.cpp;
+           before its declaration the variable is correctly "not in scope".
+           Docker and local now give identical traces (125 steps each).
+  LESSON   Any name lookup that can reach libraries must be restricted to
+           the user's own code, or common names (root, buf, stack…) collide.
+
+#68 A constructor's `this` showed a half-built node
+  SYMPTOM  Inside ListNode(int) / TreeNode(int), nodes with garbage values
+           (-1163005939) and a junk pointer (0x…f00d, the Windows debug-heap
+           fill) appeared.
+  CAUSE    `this` is a pointer to the node type, so it was walked like
+           `curr` or `prev`, but its fields aren't set yet.
+  FIX      `this` is excluded from pointer labels. A test asserts that every
+           node value is one of the program's inputs at every step.
+  LESSON   Same rule as #10–#12, new place: never show memory that hasn't
+           been initialised, even when the type says it's a node.
+
+#69 Recursive tree code would have shown only a subtree
+  SYMPTOM  Design catch before testing: inside insert(root->left, v) the
+           innermost `root` is a subtree, so the usual innermost-first
+           lookup would draw just that part.
+  FIX      Pointer structures are anchored at the OUTERMOST frame that has
+           the name (main's root = the whole tree); the running call's own
+           pointers become labels ("root (insert)") with the path from the
+           real root highlighted. Tested on every insert() step.
+  LESSON   The right lookup order depends on what is being shown: values
+           want the innermost variable, whole structures the outermost.
+
+#70 Graph arrows would have flickered while the graph was built
+  SYMPTOM  A unit test counted each edge as "new" twice.
+  CAUSE    Between adj[u].push_back(v) and adj[v].push_back(u) the snapshot
+           has a one-way edge, so that single step looks directed.
+  FIX      Directedness is decided once per trace (from the last snapshot)
+           and used for drawing and change detection at every step.
+  LESSON   Properties of the whole structure must not be inferred from one
+           intermediate state of an algorithm.
+
+#71 The e2e suite was flaky, then tested the wrong program
+  SYMPTOM  Graph checks failed in some full runs but passed alone; once the
+           suite timed out waiting for a step that didn't exist.
+  CAUSE    Two timing assumptions: (1) gotoStep slept 450 ms instead of
+           waiting for the player to reach the step; (2) loadExample
+           clicked a menu option and assumed it worked. Under load the click
+           missed, the PREVIOUS example (BST) stayed loaded, and its trace
+           was checked against the graph's expectations.
+  FIX      gotoStep waits until the player reports the step; loadExample
+           verifies the menu shows the example (retrying the selection)
+           before pressing Run. Then three full runs in a row.
+  LESSON   In UI tests, wait for conditions and verify each action took
+           effect. A suite that passes "usually" is a broken suite.
+
+#72 A regex got a hidden control character
+  SYMPTOM  Found while reviewing my own edit: the map regex read
+           r"\x08(unordered_)?map<"; grep showed it without the \b.
+  CAUSE    A Python string written through a shell heredoc turned `\\b`
+           into a real backspace character (0x08).
+  FIX      Replaced it with a true \b and scanned the whole codebase for
+           control characters (none left).
+  LESSON   When generating code through layers of quoting, check the bytes
+           that landed, not what the terminal displays.
+
+#73 "Does this function call itself?" counted the call from main
+  SYMPTOM  A new validator test: helper(), which isn't recursive, got no
+           "does not call itself" warning.
+  CAUSE    The check counted `helper(` anywhere in the file, including the
+           call from main().
+  FIX      Look only inside the function's own body (also powers the
+           "detected:" suggestion for the recursion tree).
+  LESSON   Write the negative test case too; the positive one passed
+           either way.
+
+#74 An adjacency map can look exactly like a weighted list
+  SYMPTOM  Review: rows of two (v, w) pairs have the same shape as map
+           entries [key, [neighbours]].
+  FIX      A map is recognised by its C++ type (map< / unordered_map<), not
+           by shape; a test pins the ambiguous case.
+  LESSON   When data shapes are ambiguous, use the type information you
+           already have instead of guessing from values.
+
+#75 A test read text across element boundaries
+  SYMPTOM  "popped 1" was read as "1[0]".
+  CAUSE    textContent of the whole panel ran the chip into the SVG
+           tooltip text that follows it.
+  FIX      Read the chip element itself.
+  LESSON   Assert on the element that shows the thing, not on a
+           concatenation of everything nearby.
+
+#76 The same program gave different traces on different runs
+  SYMPTOM  A new "trace twice, compare" test failed now and then: `n` showed
+           as -921280384 at step 0 on one run and something else on the next,
+           and the UI's step count was 130 where the API had said 129.
+  CAUSE    A local declared without a value (`int n;`) holds whatever bytes
+           were on the stack, and ASLR makes those random per run. The tracer
+           showed it, and its change detection ("written" = value changed)
+           also depended on that garbage. Sub-bugs found along the way:
+           - a declaration skipped by an early `return` counted as executed
+             because its line number was above the current line;
+           - a function with two variables of the same name (inner/outer
+             `best`, loop `x` and range-for `x`) shared one tracking entry.
+  FIX      A local is shown only once its declaration actually EXECUTED;
+           one declared without an initializer stays hidden until written;
+           tracking is keyed by (name, declaration line).
+  LESSON   "Same input, same output" needs its own test. Visual review never
+           notices that a value is random; comparing two runs does at once.
+  NOTE     One t4_subsets run once returned 0 steps during this work. It did
+           not reproduce in 28 later runs and its status was not logged, so
+           the cause is unknown. Log the status next time before rerunning.
+
+#77 Zero-filling locals fixed the randomness but showed fake writes
+  SYMPTOM  After #76 a rare case remained: a write of 0 into a slot that
+           happened to hold 0 looked like "not written yet", so the graph
+           example sometimes had one step more. Compiling with
+           -ftrivial-auto-var-init=zero fixed that, then the BST example
+           showed `x: 1 -> 0 -> 2` in a range-for and `x: 4 -> 0` at `int x;`
+           inside a loop.
+  CAUSE    The flag zero-fills the variable each time its declaration runs
+           (every iteration), in its own line-table row, so the tracer
+           stopped right after the fill. Also my first "a later line that uses
+           it has finished" backstop matched `cin >> x` of the OTHER x.
+  FIX      The tracer recognises the zero-fill instructions of a row (five
+           code shapes from gcc 12: immediate store, via a zeroed register,
+           pxor+movsd, lea+movaps for small arrays, rep stos for big ones).
+           There a new lifetime starts and the variable stays hidden until a
+           byte becomes non-zero, the range-for element is assigned, or a line
+           inside its own scope that names it finishes after the fill. A test
+           pins the BST loops; all 18 examples are identical over repeated runs.
+  LESSON   A compiler flag that "just" removes randomness still changes what
+           the program visibly does. Look at the generated code and re-check
+           the screens it affects instead of assuming it is invisible.
+
+
+------------------------------------------------------------------------
 OPEN ITEMS / THINGS TO WATCH
 ------------------------------------------------------------------------
 - T2 uses a stand-in DP (Ninja's training) because the original
@@ -744,10 +885,20 @@ OPEN ITEMS / THINGS TO WATCH
   internet access. Bundling Monaco locally in Next 14 needs extra webpack
   work; revisit if offline use matters.
 - DONE in Phase 5: the browser checks now live in the repo
-  (frontend/e2e, `npm run e2e`, 89 checks across 6 suites).
+  (frontend/e2e, `npm run e2e`; 105 checks across 7 suites in 2.0.0).
+- Remaining spec v2 types not built yet: union-find, trie, bitmask
+  (segment tree is v3). Each needs the owner's go-ahead.
+- Pointer structures are capped at 128 nodes, recursion trees at 127
+  calls; bigger inputs show "truncated".
 - The e2e suite needs a running UI + API and a local Chrome/Edge; it isn't
   wired into a CI service yet.
 - Class-only mode (LeetCode-style `class Solution` without main) is v2 in
   the spec; users currently add a small main() themselves.
 - Queue/stack items that are pairs display as [a,b]: a pair and a
   2-element vector look the same in the trace.
+- Programs are compiled with -ftrivial-auto-var-init=zero (#77): a
+  program that reads a variable before setting it (undefined behaviour)
+  sees 0 instead of garbage. The zero-fill recogniser knows gcc 12 on
+  x86-64; on another compiler/arch it falls back to change detection.
+- A variable written with the value 0 on the same line that declares it
+  only (`int x; x = 0;`) appears one line later than it could.

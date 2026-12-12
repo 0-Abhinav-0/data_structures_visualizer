@@ -1,0 +1,11 @@
+{
+  "description": "Binary search tree: inserts grow the tree, then an in-order walk visits it",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t15_bst.cpp", "stdin": "5\n4 2 6 1 3\n",
+  "structures": [
+    {"type": "tree_binary", "hint_variable": "root", "primary": true},
+    {"type": "array_1d", "hint_variable": "out"}
+  ],
+  "views": [{"type": "call_stack", "include": ["main", "insert", "inorder"]}], "watch": [],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

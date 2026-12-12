@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { postValidateFast } from "@/lib/api";
-import { useTraceLab, V1_TYPES, type StructureRow } from "@/lib/store";
+import { STRUCTURE_OPTIONS, useTraceLab, type StructureRow } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 /** Debounced static validation → "detected:" suggestions and early errors. */
@@ -82,7 +82,7 @@ function StructureRowEditor({ row, index, disabled }: { row: StructureRow; index
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {V1_TYPES.map((o) => (
+            {STRUCTURE_OPTIONS.map((o) => (
               <SelectItem key={o.type} value={o.type}>
                 {o.label}
               </SelectItem>
@@ -93,7 +93,7 @@ function StructureRowEditor({ row, index, disabled }: { row: StructureRow; index
           <Input
             value={row.hint_variable}
             onChange={(e) => update(row.id, { hint_variable: e.target.value })}
-            placeholder="variable name"
+            placeholder={t === StructureType.RECURSION_TREE ? "function name" : "variable name"}
             spellCheck={false}
             className={cn("font-mono", detected && "pr-24")}
             disabled={disabled}
@@ -121,7 +121,8 @@ function StructureRowEditor({ row, index, disabled }: { row: StructureRow; index
       </div>
 
       {(t === StructureType.HASH_MAP || t === StructureType.HASH_SET || t === StructureType.QUEUE ||
-        t === StructureType.STRING || t === StructureType.ARRAY_2D || t === StructureType.DP_1D || t === StructureType.DP_2D) && (
+        t === StructureType.STRING || t === StructureType.ARRAY_2D || t === StructureType.DP_1D || t === StructureType.DP_2D ||
+        t === StructureType.LINKED_LIST || t === StructureType.GRAPH) && (
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 pl-0.5">
           {(t === StructureType.HASH_MAP || t === StructureType.HASH_SET) && (
             <FlagCheck label="ordered (std::map / std::set)" checked={Boolean(row.ordered)} onChange={(v) => update(row.id, { ordered: v || undefined })} disabled={disabled} />
@@ -134,6 +135,30 @@ function StructureRowEditor({ row, index, disabled }: { row: StructureRow; index
           )}
           {t === StructureType.STRING && (
             <FlagCheck label="chars only" checked={Boolean(row.chars_only)} onChange={(v) => update(row.id, { chars_only: v || undefined })} disabled={disabled} />
+          )}
+          {t === StructureType.LINKED_LIST && (
+            <FlagCheck label="doubly linked (prev pointers)" checked={Boolean(row.doubly)} onChange={(v) => update(row.id, { doubly: v || undefined })} disabled={disabled} />
+          )}
+          {t === StructureType.GRAPH && (
+            <div className="flex items-center gap-2 text-[12px] text-muted">
+              overlay
+              <Select
+                value={row.overlay ?? "none"}
+                onValueChange={(v) => update(row.id, { overlay: v === "none" ? undefined : (v as StructureRow["overlay"]) })}
+                disabled={disabled}
+              >
+                <SelectTrigger className="h-7 w-28" aria-label="Graph overlay">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {["none", "visited", "distance", "parent", "indegree"].map((o) => (
+                    <SelectItem key={o} value={o}>
+                      {o}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           )}
           {t === StructureType.ARRAY_2D && (
             <div className="flex items-center gap-2 text-[12px] text-muted">
@@ -285,7 +310,7 @@ export function InputPanel() {
                 </span>
               </SelectTrigger>
               <SelectContent>
-                {V1_TYPES.map((o) => (
+                {STRUCTURE_OPTIONS.map((o) => (
                   <SelectItem key={o.type} value={o.type}>
                     {o.label}
                     {s.suggestions[o.type] ? `  ·  ${s.suggestions[o.type]}` : ""}

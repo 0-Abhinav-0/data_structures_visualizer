@@ -1,0 +1,8 @@
+{
+  "description": "Heap (priority_queue, min-heap): pushes sift up, pops remove the smallest",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t17_heap_kth.cpp", "stdin": "7 3\n5 1 9 3 7 8 2\n",
+  "structures": [{"type": "heap", "hint_variable": "pq", "primary": true}],
+  "views": [], "watch": [],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

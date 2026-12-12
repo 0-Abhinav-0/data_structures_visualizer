@@ -6,10 +6,9 @@ it in a sandbox, records every step, and replays it, showing **what changes at
 each line**: cells written, cache hits, stack pushes, map inserts, call frames
 nesting and popping.
 
-> **Status: v1 complete (1.0.0).** All five build phases are done: tracer and
-> sandbox, UI, every v1 structure renderer, call stack and backtracking path
-> views, and polish (keyboard, themes, export, error states). See
-> [CHANGELOG.md](CHANGELOG.md) and [learn.txt](learn.txt).
+> **Status: 2.0.0.** v1 (all five build phases) plus five v2 structures:
+> **linked list, binary tree, graph, heap / priority queue, recursion tree**.
+> See [CHANGELOG.md](CHANGELOG.md) and [learn.txt](learn.txt).
 >
 > | Key | Action |
 > |---|---|
@@ -30,6 +29,11 @@ nesting and popping.
 | Queue | front on the left; pushes enter from the right, pops leave on the left in red |
 | Hash map / set | inserts fade in, updates flash (with the old value), erases fade out red, lookups outline the row or show "not found"; `std::map` keeps sorted order (**sorted** tag) |
 | Array 2D overlays | `visited` dims cells (from `vis`/`visited`/`seen`/`used` or a boolean grid itself); `window` brackets rows `[l..r]` (from `l/r`, `left/right`, `lo/hi`, `start/end`); `distance`/`parent`/`indegree` put a corner number from `dist`/`parent`/`indeg` (same shape, in scope or added to Watch) |
+| Linked list | `ListNode* head` or `std::list`; one row per chain of `next` links; `head`, `curr`, `prev`… are tags on their nodes (pointers to null listed below); changed links light up, new nodes fade in; detached parts (mid-reversal) stay visible; cycles are reported |
+| Binary tree | `TreeNode* root`; the whole tree from the outermost `root`, in-order layout; inside recursive calls the call's own pointer is tagged (`root (insert)`) and the path to it highlighted |
+| Graph | adjacency list / `vector<int> adj[N]` / weighted pairs / `map<int, vector<int>>` / 0-1 matrix; stable circle layout; new edges draw in; "exploring" marks the node whose neighbours are read; overlay from a per-node array: `visited`, `distance` (`d=…`), `parent`, `indegree` |
+| Heap | `priority_queue` (min-heap detected from `greater<>`) or a vector with `make_heap`; tree + array together, top marked, a pop shows the value that left |
+| Recursion tree | hint = the **function name** (e.g. `fib`); one node per call: filled = running, dashed = waiting for a call it made, grey = returned with `= value` |
 
 | View | What you see |
 |---|---|
@@ -182,7 +186,7 @@ backend (FastAPI)                     sandbox container (no network, read-only, 
 ─────────────────                     ──────────────────────────────────────────────────
 validate.py  ──static checks──▶ 422
 executor.py  ──docker run──────────▶  driver.py
-                                       1. g++ -std=c++17 -g -O0 main.cpp prelude.cpp -o prog
+                                       1. g++ -std=c++17 -g -O0 -ftrivial-auto-var-init=zero main.cpp prelude.cpp -o prog
                                        2. plain run (time limit, rlimits) → real stdout, exit code, TLE verdict
                                        3. objdump --dwarf=decodedline → every is_stmt address of main.cpp
                                        4. gdb -batch -x trace.py ./prog
@@ -209,7 +213,14 @@ Design decisions (each one fixes a bug found while verifying T1–T7):
 - **No garbage values.** A variable whose declaration hasn't finished, or a
   container whose destructor has started, is reported as not in scope instead
   of showing uninitialised or freed memory. Loop variables in a `for (...)`
-  header are visible from the second fragment of the line.
+  header are visible from the second fragment of the line. A local declared
+  without a value (`int n;`) stays hidden until the program writes it, afresh
+  on every loop iteration.
+- **Reproducible.** The same program and input always give the same trace.
+  Leftover stack memory is random from run to run (ASLR), so programs are
+  compiled with `-ftrivial-auto-var-init=zero`; the tracer recognises that
+  zero fill, so it never shows up as a fake write. Tests trace examples twice
+  and compare.
 - **Exact `stdout_so_far`.** `prelude.cpp` is linked as a separate translation
   unit (your line numbers never move) and makes stdout and stderr unbuffered,
   even with `ios::sync_with_stdio(false)`.

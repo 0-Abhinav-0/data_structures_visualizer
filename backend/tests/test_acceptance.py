@@ -192,6 +192,135 @@ def test_t4_path_scope():
     assert changing and all(s["views"]["backtrack_path"]["in_scope"] for s in changing)
 
 
+# ---------------------------------------------------------------------------
+# v2 structures
+# ---------------------------------------------------------------------------
+def states_of(r, name):
+    return [s["structures"][name] for s in r["steps"]]
+
+
+def test_t14_linked_list_reversal():
+    status, r = trace("t14_reverse_list")
+    assert status == 200 and "error" not in r, r.get("error")
+    assert r["program_stdout"] == "4 3 2 1 \n"
+    states = states_of(r, "head")
+    assert not any(s.get("error") for s in states)
+    final = next(s["value"] for s in reversed(states) if s["in_scope"])
+    assert [n["val"] for n in final["nodes"]] == [4, 3, 2, 1]
+    assert final["anchor"] == final["nodes"][0]["id"] and not final["cycle"]
+    # while reversing, all 4 nodes stay visible through prev / curr and pointers are labelled
+    mid = [s["value"] for s in states if s["in_scope"] and s["value"]["frame_fn"] == "reverseList"]
+    assert mid and all(len(v["nodes"]) == 4 for v in mid)
+    assert any({"prev", "curr"} <= set(v["pointers"]) for v in mid)
+    # never garbage: every value is one of the inputs
+    assert all(n["val"] in (1, 2, 3, 4) for s in states if s["in_scope"] for n in s["value"]["nodes"])
+
+
+def test_t15_bst_whole_tree_with_call_pointer():
+    status, r = trace("t15_bst")
+    assert status == 200 and "error" not in r, r.get("error")
+    assert r["program_stdout"] == "1 2 3 4 6 \n"
+    states = states_of(r, "root")
+    assert not any(s.get("error") for s in states)  # no foreign `root` from a library (learn.txt #67)
+    final = next(s["value"] for s in reversed(states) if s["in_scope"])
+    by_id = {n["id"]: n for n in final["nodes"]}
+    root = by_id[final["anchor"]]
+    assert root["val"] == 4
+    assert by_id[root["left"]]["val"] == 2 and by_id[root["right"]]["val"] == 6
+    # inside insert()/inorder() the WHOLE tree is shown (anchored at main's root)
+    inner = [s["value"] for s in states if s["in_scope"] and s["value"]["frame_fn"] in ("insert", "inorder")]
+    assert inner and all(v["anchor"] == final["anchor"] for v in inner if v["nodes"])
+    assert any("root" in v["pointers"] and v["pointers"]["root"] != v["anchor"] for v in inner)
+
+
+def test_t16_graph_bfs():
+    status, r = trace("t16_graph_bfs")
+    assert status == 200 and "error" not in r, r.get("error")
+    assert r["program_stdout"] == "0 1 1 2 3 2 \n"
+    final = next(s["value"] for s in reversed(states_of(r, "adj")) if s["in_scope"])
+    assert final["format"] == "list" and not final["directed"] and final["nodes"] == list(range(6))
+    assert sorted(tuple(sorted((e["u"], e["v"]))) for e in final["edges"]) == [(0, 1), (0, 2), (1, 3), (2, 3), (2, 5), (3, 4), (4, 5)]
+    assert any(e["path"] == [0] for e in events(r, "structure_read", "adj"))  # exploring node 0's neighbours
+
+
+def test_t17_heap_min_order():
+    status, r = trace("t17_heap_kth")
+    assert status == 200 and "error" not in r
+    assert r["program_stdout"] == "7\n"
+    heaps = [s["value"] for s in states_of(r, "pq") if s["in_scope"]]
+    assert all(h["order"] == "min" for h in heaps)
+    for h in heaps:  # every snapshot satisfies the min-heap property
+        a = h["items"]
+        assert all(a[(i - 1) // 2] <= a[i] for i in range(1, len(a)))
+    assert sorted(heaps[-1]["items"]) == [7, 8, 9]
+
+
+def test_t18_recursion_tree():
+    status, r = trace("t18_fib_tree")
+    assert status == 200 and "error" not in r
+    assert r["program_stdout"] == "3\n"
+    final = r["steps"][-1]["structures"]["fib"]["value"]
+    nodes = final["nodes"]
+    assert len(nodes) == 9 and all(n["state"] == "done" for n in nodes)  # fib(4) makes 9 calls
+    by_id = {n["id"]: n for n in nodes}
+    root = next(n for n in nodes if n["parent"] is None)
+    assert root["args"] == {"n": 4} and root["ret"] == 3
+    for n in nodes:  # fib(n) = fib(n-1) + fib(n-2), checked on every inner node
+        kids = [c for c in nodes if c["parent"] == n["id"]]
+        if n["args"]["n"] >= 2:
+            assert sorted(c["args"]["n"] for c in kids) == [n["args"]["n"] - 2, n["args"]["n"] - 1]
+            assert n["ret"] == sum(c["ret"] for c in kids)
+        else:
+            assert not kids and n["ret"] == n["args"]["n"]
+    running = [n for s in r["steps"] for n in s["structures"]["fib"]["value"]["nodes"] if n["state"] == "running"]
+    assert running  # the executing call is marked while it runs
+    assert by_id
+
+
+def _canon(steps):
+    """A trace as text, with memory addresses renamed by first appearance (ASLR moves them)."""
+    import json
+    import re
+
+    text = json.dumps([{k: s[k] for k in ("line", "locals", "structures", "views", "events", "stdout_so_far")} for s in steps], sort_keys=True)
+    names: dict[str, str] = {}
+    return re.sub(r"0x[0-9a-f]+", lambda m: names.setdefault(m.group(0), f"@{len(names)}"), text)
+
+
+@pytest.mark.parametrize("name", ["t2_dp", "t5_twosum", "t15_bst", "t16_graph_bfs"])
+def test_traces_are_reproducible(name):
+    """Same program + input → same trace. Uninitialised locals used to leak random
+    stack bytes (ASLR) into traces and even change their length (learn.txt #76)."""
+    a = trace(name)[1]["steps"]
+    b = trace(name)[1]["steps"]
+    assert len(a) == len(b)
+    assert _canon(a) == _canon(b)
+
+
+def test_uninitialised_locals_are_hidden_until_written():
+    status, r = trace("t5_twosum")  # `int n, target;` then `cin >> n >> target;`
+    first = r["steps"][0]["locals"]
+    assert "n" not in first and "target" not in first
+    assert any(s["locals"].get("n") == 4 for s in r["steps"])
+
+
+def test_redeclared_locals_never_show_the_zero_fill():
+    """Each loop iteration's `int x;` and range-for `x` is a fresh variable.
+
+    The compiler zero-fills it (-ftrivial-auto-var-init=zero); that fill must
+    not appear as a write `x: 4 -> 0`. The new x stays hidden until the
+    program writes it (learn.txt #77).
+    """
+    _, r = trace("t15_bst")
+    main_x = [s["locals"].get("x") for s in r["steps"]
+              if len(s["views"]["call_stack"]["frames"]) == 1 and s["line"] in (32, 33, 34, 38)]
+    shown = [x for x in main_x if x is not None]
+    assert 0 not in shown
+    assert shown == [4, 2, 6, 1, 3] + [1, 1, 2, 2, 3, 3, 4, 4, 6, 6]
+    writes = [e for s in r["steps"] for e in s["events"] if e["kind"] == "var_write" and e.get("name") == "x"]
+    assert all(e["new"] != 0 and e["old"] is None for e in writes)
+
+
 def test_t7_timeout_truncates():
     status, r = trace("t7_timeout")
     assert status == 200

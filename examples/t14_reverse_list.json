@@ -1,0 +1,8 @@
+{
+  "description": "Linked list: build it, then reverse it in place with prev / curr / nxt pointers",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t14_reverse_list.cpp", "stdin": "4\n1 2 3 4\n",
+  "structures": [{"type": "linked_list", "hint_variable": "head", "primary": true}],
+  "views": [], "watch": [],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

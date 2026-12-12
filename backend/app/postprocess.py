@@ -13,9 +13,10 @@ Timing convention (also documented on TraceStep):
 from __future__ import annotations
 
 import json
+import re
 from typing import Any, Optional
 
-from .schema import StructureHint, StructureType, TraceRequest, ViewType
+from .schema import V2_STRUCTURE_TYPES, StructureHint, StructureType, TraceRequest, ViewType
 
 MAX_EVENTS_PER_STRUCTURE = 256
 DP_UNSET = (-1, None)
@@ -99,8 +100,213 @@ def normalize(hint: StructureHint, raw: Optional[dict]) -> dict:
     elif t == StructureType.HASH_MAP:
         if not isinstance(v, list) or not all(isinstance(p, list) and len(p) == 2 for p in v):
             return fail(f"expected a map, found {ctype}")
+    elif t == StructureType.LINKED_LIST:
+        v = linked_list_value(raw, hint)
+        if v is None:
+            return fail(f"expected a list node pointer (with a `next` pointer) or a std::list, found {ctype}")
+        state["truncated"] = state.get("truncated") or v["truncated"]
+    elif t == StructureType.TREE_BINARY:
+        v = tree_value(raw)
+        if v is None:
+            return fail(f"expected a tree node pointer (with left/right pointers), found {ctype}")
+        state["truncated"] = state.get("truncated") or v["truncated"]
+    elif t == StructureType.GRAPH:
+        v = graph_value(v, ctype)
+        if v is None:
+            return fail(f"expected an adjacency list, adjacency map or 0/1 matrix, found {ctype}")
+    elif t == StructureType.HEAP:
+        if not isinstance(v, list):
+            return fail(f"expected a priority_queue or vector, found {ctype}")
+        v = {"items": v, "order": "min" if re.search(r"\bgreater\b", ctype) else "max"}
     state["value"] = v
     return state
+
+
+# ---------------------------------------------------------------------------
+# v2 structures: linked list, binary tree, graph
+# ---------------------------------------------------------------------------
+def _pick(links: dict, preferred: tuple[str, ...], index: int) -> tuple[Optional[str], bool]:
+    """(pointer, present) for a named link, falling back to the n-th link field."""
+    for name in preferred:
+        if name in links:
+            return links[name], True
+    keys = list(links)
+    if index < len(keys) and not any(k in links for k in ("next", "prev", "left", "right")):
+        return links[keys[index]], True
+    return None, False
+
+
+def linked_list_value(raw: dict, hint: StructureHint) -> Optional[dict]:
+    snap = raw.get("linked")
+    if snap is None:
+        # std::list / forward_list: a plain sequence → synthetic chain
+        v = raw.get("value")
+        if not isinstance(v, list):
+            return None
+        ids = [f"n{i}" for i in range(len(v))]
+        nodes = [{"id": ids[i], "val": x, "next": ids[i + 1] if i + 1 < len(v) else None} for i, x in enumerate(v)]
+        return {"nodes": nodes, "anchor": ids[0] if ids else None, "pointers": {}, "frame_fn": "",
+                "doubly": bool(hint.doubly), "cycle": False, "truncated": bool(raw.get("truncated"))}
+    if not snap["link_fields"]:
+        return None
+    nodes, doubly = [], False
+    for n in snap["nodes"]:
+        nxt, _ = _pick(n["links"], ("next", "nxt", "link"), 0)
+        prev, has_prev = _pick(n["links"], ("prev", "previous"), 1)
+        node = {"id": n["id"], "val": n["val"], "next": nxt}
+        if has_prev:
+            node["prev"] = prev
+            doubly = True
+        nodes.append(node)
+    by_id = {n["id"]: n for n in nodes}
+    # a cycle: following `next` from any node revisits a node
+    cycle = False
+    for start in by_id:
+        seen, cur = set(), start
+        while cur in by_id and cur not in seen:
+            seen.add(cur)
+            cur = by_id[cur]["next"]
+        if cur in seen:
+            cycle = True
+            break
+    return {"nodes": nodes, "anchor": snap["anchor"], "pointers": snap["pointers"], "frame_fn": snap["frame_fn"],
+            "doubly": doubly or bool(hint.doubly), "cycle": cycle, "truncated": snap["truncated"]}
+
+
+def tree_value(raw: dict) -> Optional[dict]:
+    snap = raw.get("linked")
+    if snap is None or len(snap["link_fields"]) < 2:
+        return None
+    nodes = []
+    for n in snap["nodes"]:
+        left, _ = _pick(n["links"], ("left", "l", "lc"), 0)
+        right, _ = _pick(n["links"], ("right", "r", "rc"), 1)
+        nodes.append({"id": n["id"], "val": n["val"], "left": left, "right": right})
+    return {"nodes": nodes, "anchor": snap["anchor"], "pointers": snap["pointers"],
+            "frame_fn": snap["frame_fn"], "truncated": snap["truncated"]}
+
+
+def _neighbor(item: Any) -> tuple[Any, Any, bool]:
+    """(target, weight, ok) for an adjacency entry: 3, [3, 7] (pair) or {first, second}."""
+    if isinstance(item, (int, str)) and not isinstance(item, bool):
+        return item, None, True
+    if isinstance(item, list) and len(item) == 2:
+        return item[0], item[1], True
+    if isinstance(item, dict) and "first" in item:
+        return item["first"], item.get("second"), True
+    return None, None, False
+
+
+def graph_value(v: Any, ctype: str = "") -> Optional[dict]:
+    """Adjacency list (rows of neighbours), 0/1 adjacency matrix, or adjacency map → nodes + edges.
+
+    A map is recognised by its C++ type, not by shape: a weighted adjacency list
+    whose rows each hold two (v, w) pairs looks exactly like map entries.
+    """
+    if not isinstance(v, list):
+        return None
+    edges: list[dict] = []
+    if re.search(r"\b(unordered_)?map<", ctype):
+        if not all(isinstance(p, list) and len(p) == 2 and isinstance(p[1], list) for p in v):
+            return None
+        # map<K, vector<...>> arrives as [[key, [neighbours]], ...]
+        fmt = "map"
+        nodes = [p[0] for p in v]
+        for key, row in v:
+            for item in row:
+                tgt, w, ok = _neighbor(item)
+                if not ok:
+                    return None
+                edges.append({"u": key, "v": tgt, **({"w": w} if w is not None else {})})
+                if tgt not in nodes:
+                    nodes.append(tgt)
+    else:
+        if not all(isinstance(r, list) for r in v):
+            return None
+        n = len(v)
+        square01 = n >= 2 and all(len(r) == n for r in v) and all(x in (0, 1, True, False) for r in v for x in r)
+        nodes = list(range(n))
+        if square01:
+            fmt = "matrix"
+            edges = [{"u": i, "v": j} for i in range(n) for j in range(n) if v[i][j] in (1, True)]
+        else:
+            fmt = "list"
+            for u, row in enumerate(v):
+                for item in row:
+                    tgt, w, ok = _neighbor(item)
+                    if not ok:
+                        return None
+                    edges.append({"u": u, "v": tgt, **({"w": w} if w is not None else {})})
+                    if isinstance(tgt, int) and tgt >= len(nodes):
+                        nodes.extend(range(len(nodes), tgt + 1))
+    pairs = {(e["u"], e["v"]) for e in edges}
+    directed = any((b, a) not in pairs for a, b in pairs)
+    if not directed:
+        # draw each undirected edge once
+        kept, seen = [], set()
+        for e in edges:
+            k = frozenset((e["u"], e["v"])) if e["u"] != e["v"] else (e["u"],)
+            if k in seen:
+                continue
+            seen.add(k)
+            kept.append(e)
+        edges = kept
+    return {"nodes": nodes, "edges": edges, "directed": directed, "format": fmt}
+
+
+# ---------------------------------------------------------------------------
+# v2: recursion tree, built from the call history
+# ---------------------------------------------------------------------------
+RECURSION_NODE_CAP = 127
+
+
+def _fn_matches(frame_fn: str, wanted: str) -> bool:
+    return frame_fn == wanted or frame_fn.split("::")[-1] == wanted
+
+
+class RecursionTreeBuilder:
+    """One node per call of `fn`: parent = the nearest enclosing call of `fn`.
+
+    Every step gets a full snapshot (steps stay self-contained); the tree is
+    capped at RECURSION_NODE_CAP nodes, after which `truncated` is set.
+    """
+
+    def __init__(self, fn: str):
+        self.fn = fn
+        self.nodes: dict[int, dict] = {}
+        self.order: list[int] = []
+        self.truncated = False
+
+    def step(self, raw: dict) -> dict:
+        frames = raw["frames"]  # innermost first
+        for p in raw.get("popped", []):
+            node = self.nodes.get(p["id"])
+            if node is not None:
+                node["state"] = "done"
+                if p.get("return_value") is not None:
+                    node["ret"] = p["return_value"]
+        live = [f for f in frames if _fn_matches(f["fn"], self.fn)]
+        for i, f in enumerate(reversed(live)):  # outermost first, so parents exist first
+            if f["id"] in self.nodes:
+                continue
+            if len(self.nodes) >= RECURSION_NODE_CAP:
+                self.truncated = True
+                continue
+            outer = list(reversed(live))[:i]
+            parent = next((o["id"] for o in reversed(outer) if o["id"] in self.nodes), None)
+            self.nodes[f["id"]] = {"id": f["id"], "parent": parent, "args": f.get("args", {}), "state": "waiting"}
+            self.order.append(f["id"])
+        live_ids = {f["id"] for f in live}
+        innermost = frames[0]["id"] if frames else None
+        for fid in self.order:
+            node = self.nodes[fid]
+            if node["state"] != "done":
+                node["state"] = "running" if fid == innermost else ("waiting" if fid in live_ids else "done")
+        return {
+            "fn": self.fn,
+            "nodes": [dict(self.nodes[i]) for i in self.order],
+            "truncated": self.truncated,
+        }
 
 
 # ---------------------------------------------------------------------------
@@ -167,6 +373,10 @@ def structure_events(hint: StructureHint, prev: Optional[dict], cur: dict) -> li
     if prev.get("value") is None or cur.get("value") is None:
         return []
     name, t = hint.hint_variable, hint.type
+    if t in V2_STRUCTURE_TYPES:
+        # v2 values are object snapshots; the UI animates them by comparing
+        # consecutive steps (node ids are stable addresses / frame ids)
+        return []
     old, new = prev["value"], cur["value"]
     if old == new:
         return []
@@ -254,6 +464,8 @@ def collapse(raw_steps: list[dict]) -> list[dict]:
 def build_steps(req: TraceRequest, raw_steps: list[dict]) -> list[dict]:
     raw_steps = collapse(raw_steps)
     hints = {h.hint_variable: h for h in req.structures}
+    recursion = {h.hint_variable: RecursionTreeBuilder(h.hint_variable) for h in req.structures
+                 if h.type == StructureType.RECURSION_TREE}
     cs_view = next((v for v in req.views if v.type == ViewType.CALL_STACK), None)
     bt_view = next((v for v in req.views if v.type == ViewType.BACKTRACK_PATH), None)
     max_depth = (cs_view.max_depth if cs_view and cs_view.max_depth else 20)
@@ -317,7 +529,12 @@ def build_steps(req: TraceRequest, raw_steps: list[dict]) -> list[dict]:
         # --- structures ------------------------------------------------------
         structs_out: dict[str, dict] = {}
         for name, hint in hints.items():
-            st = normalize(hint, raw.get("structures", {}).get(name))
+            if name in recursion:
+                st = {"type": hint.type.value, "name": name, "in_scope": True, "value": recursion[name].step(raw)}
+                if hint.flags():
+                    st["flags"] = hint.flags()
+            else:
+                st = normalize(hint, raw.get("structures", {}).get(name))
             structs_out[name] = st
             events.extend(structure_events(hint, prev_structs.get(name), st))
         for r in raw.get("reads", []):
