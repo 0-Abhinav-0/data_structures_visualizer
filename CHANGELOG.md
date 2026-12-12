@@ -1,12 +1,67 @@
 # Changelog
 
-## Unreleased
+## 0.2.0: Phase 2, minimal UI + Array1D (2026-12-12)
+
+First version you can use in a browser. Per the build order this phase covers
+the shell, the editor and input panel, the player, the Array1D renderer, and
+current-line highlighting. Other structures show their real raw values until
+their renderers land in Phase 3.
 
 ### Added
-- `learn.txt`: a log of every difficulty and error hit while building TraceLab
-  (25 entries so far), each with symptom, cause, fix and lesson.
+- **Next.js 14 app** (`/frontend`, App Router + TypeScript, Tailwind 3,
+  shadcn-style components on Radix, Framer Motion, Zustand, Monaco). Dark theme,
+  zinc base plus one violet accent, Inter + JetBrains Mono.
+- **Layout**: top bar (examples, language, C++ standard, Run / Re-run, Edit),
+  code zone (input panel + Monaco), visualization zone, and a bottom player.
+- **Input panel** (collapsible): stdin; structure rows (type, hint variable,
+  per-type flags: ordered / deque / circular / chars only / overlay / DP mode,
+  primary star, remove); views (call stack, backtracking path with its
+  variable); watch chips; Advanced (time / memory / max steps limits,
+  expected output).
+- **"detected: dp" heuristic**: empty hint fields are pre-filled from the
+  backend's suggestions and tagged; the user can always override. Never
+  applied over something typed.
+- **Live validation**: type mismatches (e.g. dp_2d on a 1-D vector) appear
+  under Structures while you type, before Run.
+- **Player**: previous / play-pause / next, step counter with the line,
+  timeline scrubber, speed (1 s to 0.1 s per step, default 0.5 s), and a
+  truncated-trace badge.
+- **Array1D renderer**: cells with index labels; on `structure_write` the cell
+  flashes the accent and the new value settles in (300 ms), with an accent
+  border kept for the step; reads get a dashed outline; long values are
+  clipped with a tooltip showing old → new.
+- **Editor**: the current line is highlighted (accent bar + tint) and
+  auto-scrolled into view; the error line shows in red; the editor is
+  read-only during replay.
+- **Variables panel** (changed variables flash), **Output panel** (newly
+  printed text highlighted, expected-output match/differs badge, read-only
+  compile command), error banner for compile / runtime / validation errors.
+- Text previews of the call stack and backtracking path (animated versions
+  are Phase 4).
+- Examples dropdown generated from `/examples` (`scripts/sync-examples.mjs`
+  runs before dev/build, so the repo examples stay the single source).
+- Backend: `POST /api/validate?syntax=false` for fast static checks and
+  suggestions while typing (the request body contract is unchanged).
+- Root npm workspace links `@tracelab/types` into the frontend.
 
-### Fixed
+### Verified
+- `next build` (type check + lint) passes.
+- Driven in headless Chrome against the Docker backend: Run, Next ×3 (cell
+  flash on `arr[0]`), Play to the end, scrub the DP trace, the T6 mismatch
+  error, and a 390 px phone viewport (no horizontal scroll). No console
+  errors except the intended 422 for T6.
+
+### Fixed (found while verifying the UI; see learn.txt #27–#34)
+- Validation errors were hidden below the fold of the Input panel.
+- 216 px of sideways scroll on phones (grid columns needed `min-width: 0`).
+- Rainbow bracket colours in the editor (overridden in the theme).
+- Play button stayed on "Pause" for one tick at the last step.
+
+### Added (since 0.1.1)
+- `learn.txt`: a log of every difficulty and error hit while building TraceLab
+  (34 entries so far), each with symptom, cause, fix and lesson.
+
+### Fixed (since 0.1.1)
 - `/api/trace` returned 503 "[WinError 2]" when the server was started from a
   terminal opened before Docker was installed. The executor now finds
   `docker.exe` in Docker Desktop's install folders (or `TRACELAB_DOCKER`), and

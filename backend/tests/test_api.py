@@ -21,6 +21,15 @@ def test_request_schema_is_enforced():
     assert r.status_code == 422  # pydantic rejects unknown StructureType
 
 
+def test_fast_validate_returns_suggestions_without_sandbox():
+    src = "int main() {\n    vector<vector<int>> dp(3, vector<int>(4, -1));\n    stack<int> st;\n}\n"
+    r = client.post("/api/validate?syntax=false", json={"source": src})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["ok"] and body["suggestions"] == {"dp_2d": "dp", "stack": "st"}
+    assert not any("Syntax check" in w["message"] for w in body["warnings"])
+
+
 def test_unknown_trace_404():
     assert client.get("/api/trace/deadbeef/step/0").status_code == 404
 

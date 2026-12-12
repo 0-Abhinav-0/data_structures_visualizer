@@ -270,6 +270,93 @@ DOCKER SANDBOX VERIFICATION
   LESSON   Don't assume the user's environment matches yours. Turn
            low-level OS errors into messages that say what to do.
 
+#26 The fix didn't work at first: still 503 after the code change
+  SYMPTOM  Same WinError 2 after #25 was fixed and pushed.
+  CAUSE    The server was the old process (started 12:59; fix saved 13:09).
+           A running uvicorn keeps the code it loaded at startup.
+  FIX      Restart the server; start it with --reload during development
+           so code changes apply automatically.
+  LESSON   "Still broken after the fix?" First check whether the running
+           process actually has the new code (start time vs file time).
+
+
+------------------------------------------------------------------------
+PHASE 2: FRONTEND (Next.js UI)
+------------------------------------------------------------------------
+
+#27 tailwind-merge 3 doesn't fit Tailwind 3
+  SYMPTOM  The latest tailwind-merge (3.x) is built for Tailwind v4; the
+           spec stack is Next 14 + Tailwind 3.4.
+  CAUSE    Major versions move together across the Tailwind ecosystem.
+  FIX      Pinned tailwind-merge@2.6.0 (and exact versions for every
+           package).
+  LESSON   Check peer/major compatibility before installing "latest".
+           Pin exact versions.
+
+#28 Build failed on an ESLint disable comment
+  SYMPTOM  next build: "Definition for rule
+           '@typescript-eslint/no-unused-vars' was not found".
+  CAUSE    next/core-web-vitals doesn't load that plugin, so a disable
+           comment naming the rule is itself an error.
+  FIX      Rewrote the code (explicit object instead of destructuring out
+           unused fields) so no disable comment is needed.
+  LESSON   Prefer code that needs no lint suppressions.
+
+#29 Shell heredocs broke on JSX quotes
+  SYMPTOM  Writing several .tsx files via one bash heredoc command failed:
+           "unexpected EOF while looking for matching `''", and nothing
+           was written.
+  CAUSE    The tool wraps the command, and quotes inside the JSX upset the
+           outer quoting.
+  FIX      Wrote each file with the editor's file-write tool instead.
+  LESSON   Use shell heredocs for small plain files only; source code with
+           lots of quotes should be written directly.
+
+#30 Validation error was hidden below the fold
+  SYMPTOM  The T6 mismatch error existed (the API returned it) but didn't
+           appear in the screenshot of the Input panel.
+  CAUSE    The error list sat at the bottom of a scrollable panel, under
+           Views and Watch.
+  FIX      Moved it directly under Structures, where the mistake is made.
+  LESSON   Put an error next to the thing that caused it. Verify the UI
+           visually, not just that the data arrived.
+
+#31 Page scrolled sideways on phones (216 px)
+  SYMPTOM  At 390 px width the page was 606 px wide.
+  CAUSE    CSS grid columns default to min-width: auto, so wide content
+           (the Monaco editor, long rows) stretched the column.
+  FIX      grid-cols-[minmax(0,1fr)] plus min-w-0 on the grid children.
+  LESSON   In grid/flex layouts, give content columns min-width 0, or they
+           grow to fit their widest child.
+
+#32 Rainbow brackets broke the one-accent rule
+  SYMPTOM  { } showed yellow/purple in the editor.
+  CAUSE    Monaco colours brackets per nesting level. Turning off the
+           bracketPairColorization option wasn't enough with the
+           CDN-loaded Monaco.
+  FIX      Also override editorBracketHighlight.foreground1-6 in the
+           custom theme.
+  LESSON   For visual rules, enforce them in the theme, which always
+           wins, not only through feature flags.
+
+#33 Play button still showed "Pause" at the last step
+  SYMPTOM  Playback reached the final step but the button stayed on Pause
+           for up to one tick.
+  CAUSE    Playback only stopped when the next tick found no further step.
+  FIX      Stop as soon as the last step is reached.
+  LESSON   Update state at the moment the condition becomes true, not on
+           the next poll.
+
+#34 How the UI was verified without a person clicking
+  SYMPTOM  No way to "see" the app from the terminal.
+  CAUSE    -
+  FIX      puppeteer-core driving the installed Chrome (headless, no browser
+           download): load page, Run, Next x3, Play, scrub, switch examples,
+           mobile viewport; screenshots + console-error capture.
+  LESSON   Script the main user flows and look at the screenshots. That
+           caught #30, #31, #32 and #33, none of which a build or type check
+           would find.
+
 
 ------------------------------------------------------------------------
 OPEN ITEMS / THINGS TO WATCH
@@ -280,3 +367,8 @@ OPEN ITEMS / THINGS TO WATCH
   is planned, and it must still allow ptrace for gdb.
 - Memo "cache hit" assumes -1 means "not computed". Other sentinels
   (INT_MIN, 1e9) are not detected yet.
+- Monaco loads from a CDN (jsDelivr) at runtime, so the editor needs
+  internet access. Bundling Monaco locally in Next 14 needs extra webpack
+  work; revisit if offline use matters.
+- The Phase 2 UI test (puppeteer script) lives outside the repo; move it
+  into the repo as an automated e2e test in Phase 5.

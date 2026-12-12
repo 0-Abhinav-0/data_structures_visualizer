@@ -6,20 +6,45 @@ it in a sandbox, records every step, and replays it, showing **what changes at
 each line**: cells written, cache hits, stack pushes, map inserts, call frames
 nesting and popping.
 
-> **Status: Phase 1 complete (tracing foundation).** The backend, sandbox and
-> locked trace schema are done and verified against acceptance tests T1–T7,
-> both in local mode and inside the real Docker sandbox (including escape tests).
-> The Next.js UI (Phase 2+) is not started. See [CHANGELOG.md](CHANGELOG.md).
+> **Status: Phase 2 complete (minimal UI + Array1D).** Phase 1 (tracer,
+> sandbox, locked schema) is verified against T1–T7 in local mode and in the
+> real Docker sandbox. The browser UI has the editor, input panel, player and
+> the animated Array1D renderer; other structures show raw values until their
+> renderers land in Phase 3. See [CHANGELOG.md](CHANGELOG.md) and
+> [learn.txt](learn.txt).
 
 ```
+/frontend         Next.js 14 UI (Monaco, player, renderers)
 /packages/types   locked TypeScript contract (single source of truth)
 /backend          FastAPI app, validator, post-processor, CLI, tests
 /sandbox          Dockerfile + tracer (driver.py, trace.py, prelude.cpp)
-/examples         T1–T7 acceptance programs + requests
+/examples         T1–T7 acceptance programs + requests (also the UI's Examples menu)
 /docs/phase1      CLI dumps of T1 and T2 used to verify the schema
 ```
 
-## Run locally
+## Quick start (UI)
+
+You need two terminals, Docker Desktop running ("Engine running"), and once:
+`docker build -t tracelab-sandbox:latest sandbox/` from the repo root.
+
+```bash
+# terminal 1: API (from /backend, after the setup below)
+.venv/Scripts/python -m uvicorn app.main:app --port 8000 --reload
+
+# terminal 2: UI (from the repo root)
+npm install          # first time only
+npm run dev          # http://localhost:3000
+```
+
+Open http://localhost:3000, pick an example (or paste code), choose what to
+visualize under **Input → Structures**, and press **Run**. Step with the
+arrows, press play, or drag the timeline. **Edit** leaves replay mode.
+
+The UI proxies `/api/*` to `TRACELAB_API_URL` (default `http://127.0.0.1:8000`),
+so the browser only talks to one origin. The Monaco editor itself is loaded
+from a CDN, so the page needs internet access.
+
+## Run the backend
 
 Requirements: Python 3.11+, and either Docker (recommended) or `g++` + `gdb`
 (with Python support) on your PATH.
@@ -72,6 +97,8 @@ in an already-open terminal, open a new one so it picks up the updated PATH.
 | `TRACELAB_TRACE_WALL_MS` | `20000` | wall-clock budget for the traced run |
 | `TRACELAB_MAX_CONCURRENCY` | `4` | parallel sandboxes |
 | `TRACELAB_CORS_ORIGINS` | `http://localhost:3000` | comma-separated |
+| `TRACELAB_DOCKER` | auto | full path to `docker.exe` if it isn't on PATH |
+| `TRACELAB_API_URL` (frontend) | `http://127.0.0.1:8000` | where the UI proxies `/api/*` |
 
 ## API
 
@@ -79,7 +106,7 @@ in an already-open terminal, open a new one so it picks up the updated PATH.
 |---|---|
 | `POST /api/trace` | body `TraceRequest` → `{trace_id, steps, truncated, truncation_reason?, error?, command, program_stdout, exit_code}`. Returns **422** with `error.phase = "validate"` when a hint is wrong; nothing is executed. |
 | `GET /api/trace/{id}/step/{n}` | one `TraceStep` (for lazy loading; traces are kept in a small in-memory LRU) |
-| `POST /api/validate` | `{source, structures?, views?}` → `{ok, errors[{line,message}], warnings, suggestions}`. Static checks + `g++ -fsyntax-only` in the sandbox. |
+| `POST /api/validate` | `{source, structures?, views?}` → `{ok, errors[{line,message}], warnings, suggestions}`. Static checks + `g++ -fsyntax-only` in the sandbox. `?syntax=false` skips the compile (fast, used while typing). |
 | `GET /api/health` | liveness + active executor |
 
 Validation, before anything runs:

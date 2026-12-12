@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tokens. Dark is the default; the light values are ready for the Phase 5 toggle. */
+:root {
+  --bg: 0 0% 100%;
+  --panel: 240 5% 97%;
+  --raised: 240 5% 94%;
+  --border: 240 6% 88%;
+  --fg: 240 10% 4%;
+  --muted: 240 4% 40%;
+  --subtle: 240 5% 62%;
+  --accent: 262 83% 58%;
+  --accent-fg: 0 0% 100%;
+  --hit: 152 69% 38%;
+  --danger: 0 72% 51%;
+}
+
+.dark {
+  --bg: 240 10% 4%;
+  --panel: 240 6% 7%;
+  --raised: 240 5% 11%;
+  --border: 240 4% 16%;
+  --fg: 0 0% 95%;
+  --muted: 240 5% 62%;
+  --subtle: 240 4% 42%;
+  --accent: 262 83% 66%;
+  --accent-fg: 0 0% 100%;
+  --hit: 152 60% 48%;
+  --danger: 0 72% 60%;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-bg text-fg font-sans antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Monaco decorations (global class names are required by Monaco). */
+.tl-line-current {
+  background: hsl(var(--accent) / 0.16);
+}
+.tl-glyph-current {
+  background: hsl(var(--accent));
+  width: 3px !important;
+  margin-left: 6px;
+  border-radius: 2px;
+}
+.tl-line-error {
+  background: hsl(var(--danger) / 0.16);
+}
+.tl-glyph-error {
+  background: hsl(var(--danger));
+  width: 3px !important;
+  margin-left: 6px;
+  border-radius: 2px;
+}
+
+/* Thin, quiet scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+
+/* Timeline scrubber. */
+input[type="range"].tl-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 16px;
+}
+input[type="range"].tl-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: hsl(var(--border));
+}
+input[type="range"].tl-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: hsl(var(--border));
+}
+input[type="range"].tl-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 14px;
+  width: 14px;
+  margin-top: -5px;
+  border-radius: 999px;
+  background: hsl(var(--accent));
+  border: 2px solid hsl(var(--bg));
+}
+input[type="range"].tl-range::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  border-radius: 999px;
+  background: hsl(var(--accent));
+  border: 2px solid hsl(var(--bg));
+}
+input[type="range"].tl-range:focus-visible {
+  outline: 2px solid hsl(var(--accent));
+  outline-offset: 2px;
+  border-radius: 4px;
+}

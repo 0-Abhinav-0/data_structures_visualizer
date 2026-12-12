@@ -23,3 +23,6 @@ prog
 !.vscode/extensions.json
 .idea/
 .DS_Store
+
+# TypeScript incremental build info
+*.tsbuildinfo

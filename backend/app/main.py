@@ -29,8 +29,9 @@ def health() -> dict:
 
 
 @app.post("/api/validate", response_model=ValidateResponse)
-def validate_endpoint(req: ValidateRequest) -> ValidateResponse:
-    return run_validate(req)
+def validate_endpoint(req: ValidateRequest, syntax: bool = True) -> ValidateResponse:
+    """`?syntax=false` skips the sandbox compile: static checks + suggestions only (fast, for typing)."""
+    return run_validate(req, syntax=syntax)
 
 
 @app.post("/api/trace")
