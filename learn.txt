@@ -357,6 +357,57 @@ PHASE 2: FRONTEND (Next.js UI)
            caught #30, #31, #32 and #33, none of which a build or type check
            would find.
 
+#35 "Why does it show no output yet?" (user confusion at step 1)
+  SYMPTOM  After Run, step 1 showed "no output yet", "not found in scope"
+           and no variables. It looked broken.
+  CAUSE    Working as designed: a step is the program paused BEFORE the
+           highlighted line runs, so at step 1 nothing has executed. The UI
+           didn't explain that anywhere.
+  FIX      Step 1 now shows a one-line hint ("paused just before the
+           highlighted line runs... press Next or Play"), and the empty
+           output reads "nothing printed yet at this step".
+  LESSON   If correct behaviour confuses a real user, it's a UX bug. Say
+           what the screen means at the moment it's most likely to be
+           misread.
+
+#36 The player bar was hidden under the code editor
+  SYMPTOM  On the user's screen (1909x854 at 125% zoom, about 1527x683 CSS
+           px) only the "<" button and the speed menu were visible; the
+           step counter, Play and the timeline were covered.
+  CAUSE    The left column's minimum height (Input panel up to 46vh +
+           editor min 320 px) was taller than the space available, and it
+           spilled over the footer. My screenshots used 1440x900, where it
+           fit.
+  FIX      The left column scrolls inside itself (overflow-y-auto, editor
+           min 260 px on desktop), and the player has its own background and
+           z-index and is sticky at the bottom on small screens. An
+           automated check at 5 window sizes asserts that the Prev / Play /
+           Next / Timeline controls are on screen and that nothing covers
+           them (elementFromPoint).
+  LESSON   Test at the user's real window size, not one convenient size.
+           Short windows and browser zoom are common; check that controls
+           are actually clickable, not just rendered.
+
+#37 Phones: 74 px of sideways scroll, but only during replay
+  SYMPTOM  The earlier phone check passed (0 px), but with a trace loaded
+           the page was 464 px wide on a 390 px screen.
+  CAUSE    During replay the top bar shows both Edit and Re-run, plus two
+           selects; together they no longer fit. The first check ran on a
+           screen with no trace, so Edit wasn't shown.
+  FIX      On small screens the fixed "C++" select is hidden and Edit is
+           icon-only (with aria-label for screen readers).
+  LESSON   Test every state a screen can be in (empty, running, replay,
+           error), not just the first one.
+
+#38 Build failed: "Cannot find module for page: /icon.svg"
+  SYMPTOM  next build failed after several stop/rebuild cycles, although
+           icon.svg hadn't changed.
+  CAUSE    A stale .next build folder left behind by repeated builds while
+           servers were being stopped and started.
+  FIX      Delete .next and rebuild from scratch; it built cleanly.
+  LESSON   When a build error names a file that obviously exists, suspect
+           the cache before the code.
+
 
 ------------------------------------------------------------------------
 OPEN ITEMS / THINGS TO WATCH

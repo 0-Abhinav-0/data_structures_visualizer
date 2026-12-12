@@ -43,7 +43,7 @@ export function Player() {
   const line = enabled ? trace!.steps[step]?.line : undefined;
 
   return (
-    <footer className="flex h-14 shrink-0 items-center gap-3 border-t border-border px-4">
+    <footer className="sticky bottom-0 z-10 flex h-14 shrink-0 items-center gap-2 border-t border-border bg-bg px-3 sm:gap-3 sm:px-4">
       <div className="flex items-center gap-1">
         <Button variant="ghost" size="icon" onClick={prev} disabled={!enabled || step === 0} aria-label="Previous step">
           <ChevronLeft className="!size-4" />

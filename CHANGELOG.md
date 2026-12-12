@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.1: Layout fixes (2026-12-12)
+
+### Fixed
+- **The player bar was covered by the code editor** on shorter windows or with
+  browser zoom (e.g. 1527×683), hiding Play, the step counter and the
+  timeline. The code column now scrolls inside itself, and the player always
+  stays on top (sticky at the bottom on phones).
+- **Sideways scroll on phones during replay**: the top bar was too wide with
+  Edit + Re-run showing. On small screens Edit is icon-only and the fixed
+  "C++" selector is hidden.
+
+### Changed
+- Step 1 explains that each step is the program paused **before** the
+  highlighted line runs; empty output now reads "nothing printed yet at this
+  step".
+
+### Verified
+- Automated check at 1527×683, 1280×600, 1440×900, 1024×640 and 390×844:
+  Prev / Play / Next / Timeline are on screen and not covered, with no
+  horizontal scroll.
+- learn.txt #35–#38.
+
 ## 0.2.0: Phase 2, minimal UI + Array1D (2026-12-12)
 
 First version you can use in a browser. Per the build order this phase covers

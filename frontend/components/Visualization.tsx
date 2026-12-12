@@ -147,7 +147,7 @@ function OutputPanel({ step, prev }: { step: TraceStep; prev?: TraceStep }) {
       <pre className="max-h-40 min-h-[2.5rem] overflow-auto whitespace-pre-wrap break-all rounded-md bg-bg px-2.5 py-2 font-mono text-[12px] leading-5">
         {stable}
         {fresh && <span className="rounded-sm bg-accent-soft text-accent">{fresh}</span>}
-        {!out && <span className="text-subtle">no output yet</span>}
+        {!out && <span className="text-subtle">nothing printed yet at this step</span>}
       </pre>
       {step.stderr_so_far && (
         <pre className="mt-2 max-h-24 overflow-auto whitespace-pre-wrap rounded-md bg-danger/10 px-2.5 py-2 font-mono text-[12px] text-danger">
@@ -247,6 +247,13 @@ export function Visualization() {
   return (
     <div className="space-y-3">
       <ErrorBanner />
+      {stepIndex === 0 && (
+        <p className="rounded-md border border-border bg-panel px-3 py-2 text-[12px] text-muted">
+          Each step shows the program paused <span className="text-fg">just before</span> the highlighted line runs, so at
+          step 1 nothing has happened yet. Press <span className="text-fg">Next</span> or{" "}
+          <span className="text-fg">Play</span> to start.
+        </p>
+      )}
       {primaryState && <StructurePanel state={primaryState} events={step.events} stepKey={stepIndex} primary />}
       {secondary.length > 0 && (
         <div className="grid gap-3 xl:grid-cols-2">

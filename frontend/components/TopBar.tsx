@@ -21,7 +21,7 @@ export function TopBar() {
   const replaying = Boolean(trace?.steps.length);
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4">
+    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3 sm:px-4">
       <div className="mr-2 flex items-center gap-2">
         <span className="h-2.5 w-2.5 rounded-[3px] bg-accent" aria-hidden />
         <span className="text-[14px] font-semibold tracking-tight">TraceLab</span>
@@ -49,7 +49,7 @@ export function TopBar() {
 
       <div className="ml-auto flex items-center gap-2">
         <Select value="cpp" disabled>
-          <SelectTrigger className="w-20" aria-label="Language">
+          <SelectTrigger className="hidden w-20 sm:flex" aria-label="Language">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -67,9 +67,9 @@ export function TopBar() {
         </Select>
 
         {replaying && (
-          <Button variant="ghost" onClick={edit} title="Leave replay and edit the code">
+          <Button variant="ghost" onClick={edit} title="Leave replay and edit the code" aria-label="Edit">
             <Pencil />
-            Edit
+            <span className="hidden sm:inline">Edit</span>
           </Button>
         )}
         <Button variant="primary" onClick={() => void run()} disabled={running} className="min-w-[84px]">
