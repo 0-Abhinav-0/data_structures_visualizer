@@ -91,6 +91,7 @@ class DockerExecutor:
         mem = f"{max(memory_mb, 128) + 128}m"  # gdb itself needs headroom above the program limit
         return [
             "docker", "run", "--rm", "-i", "--name", name,
+            "--init",  # PID 1 reaps zombies, else killed fork children eat the pids limit
             "--network", "none",
             "--read-only", "--tmpfs", "/tmp:rw,exec,nosuid,nodev,size=64m",
             "--memory", mem, "--memory-swap", mem,

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.1: Docker sandbox verified (2026-12-12)
+
+The Docker sandbox now runs end to end. With `TRACELAB_EXECUTOR=docker`,
+**34 tests pass**: T1–T7 inside real containers, plus new isolation tests.
+
+### Added
+- `tests/test_sandbox.py` and `examples/sandbox_escape.cpp`: a program that tries
+  to escape. Results: it runs as uid 10001 (not root); writes to `/etc`, the tracer
+  and the job inputs are blocked; network access is blocked; a fork bomb is capped
+  below the 64-process limit; a 4 GB allocation under a 64 MB limit aborts cleanly.
+- Verification table in `sandbox/README.md`.
+
+### Fixed
+- **A program that forks children which never exit hung the sandbox.** The
+  children kept the output pipe open, so the driver waited forever and the
+  request failed after 80 s as "sandbox unavailable". The untraced run now writes
+  output to files and kills the program's whole process group.
+- **Killed fork children starved the traced run** (`vfork: Resource temporarily
+  unavailable`). They stayed as zombies counting toward the pid limit, because
+  the container's PID 1 (the Python driver) doesn't reap them. Containers now
+  start with `--init`, which reaps them.
+
 ## 0.1.0: Phase 1, tracing foundation (2026-12-12)
 
 First milestone of TraceLab. The trace schema is locked and verified by CLI dumps
@@ -56,5 +78,5 @@ of T1 and T2 (`docs/phase1/`). No UI yet, as the build order requires.
 
 ### Known gaps
 - Docker sandbox path not yet run end to end (no Docker on the dev machine).
-  Verified with `TRACELAB_EXECUTOR=local`.
+  Verified with `TRACELAB_EXECUTOR=local`. *(Resolved in 0.1.1.)*
 - Phase 2 (Next.js UI, Monaco, player, Array1D renderer) is next.

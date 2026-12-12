@@ -7,7 +7,8 @@ each line**: cells written, cache hits, stack pushes, map inserts, call frames
 nesting and popping.
 
 > **Status: Phase 1 complete (tracing foundation).** The backend, sandbox and
-> locked trace schema are done and verified against acceptance tests T1–T7.
+> locked trace schema are done and verified against acceptance tests T1–T7,
+> both in local mode and inside the real Docker sandbox (including escape tests).
 > The Next.js UI (Phase 2+) is not started. See [CHANGELOG.md](CHANGELOG.md).
 
 ```
@@ -58,7 +59,11 @@ TRACELAB_EXECUTOR=local python cli.py ../examples/t2_dp.json --json t2.json --st
 ```bash
 pytest                              # unit + contract tests (no compiler needed)
 TRACELAB_EXECUTOR=local pytest      # + end-to-end acceptance tests T1–T7
+TRACELAB_EXECUTOR=docker pytest     # same, inside the real sandbox, + isolation tests
 ```
+
+On Windows, Docker Desktop with the WSL 2 backend works. If `docker` isn't found
+in an already-open terminal, open a new one so it picks up the updated PATH.
 
 | Env var | Default | Meaning |
 |---|---|---|

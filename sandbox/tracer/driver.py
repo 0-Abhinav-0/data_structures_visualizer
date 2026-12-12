@@ -67,24 +67,54 @@ def run_compile(work, std, syntax_only=False):
         return {"ok": False, "output": "compiler timed out", "errors": []}, exe
 
 
+def _kill_tree(p):
+    """Kill the program AND everything it forked (it is a session leader on Linux)."""
+    if IS_LINUX:
+        import signal
+
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+    try:
+        p.kill()
+    except OSError:
+        pass
+
+
+def _read_capped(path):
+    try:
+        with open(path, "rb") as fh:
+            return fh.read(OUTPUT_CAP)
+    except OSError:
+        return b""
+
+
 def plain_run(work, exe, limits):
-    """Untraced run: real stdout, real exit code, and the time-limit verdict."""
+    """Untraced run: real stdout, real exit code, and the time-limit verdict.
+
+    Output goes to files, not pipes: a program that forks children which never
+    exit would keep a pipe open forever and hang the driver waiting for EOF.
+    """
     time_s = limits["time_ms"] / 1000.0
     start = time.monotonic()
-    with open(os.path.join(work, "stdin.txt"), "rb") as fin:
+    out_path = os.path.join(work, "plain_stdout.txt")
+    err_path = os.path.join(work, "plain_stderr.txt")
+    with open(os.path.join(work, "stdin.txt"), "rb") as fin, \
+            open(out_path, "wb") as fout, open(err_path, "wb") as ferr:
         try:
-            p = subprocess.Popen([os.path.join(work, exe)], cwd=work, stdin=fin,
-                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            p = subprocess.Popen([os.path.join(work, exe)], cwd=work, stdin=fin, stdout=fout, stderr=ferr,
                                  preexec_fn=_limits(max(1, int(time_s + 0.999)), limits["memory_mb"]))
         except OSError as exc:
             return {"stdout": None, "stderr": str(exc), "exit_code": None, "timed_out": False}
         try:
-            out, err = p.communicate(timeout=time_s)
+            p.wait(timeout=time_s)
             timed_out = False
         except subprocess.TimeoutExpired:
-            p.kill()
-            out, err = p.communicate()
             timed_out = True
+        _kill_tree(p)  # also reaps children left behind after a normal exit
+        p.wait()
+    out, err = _read_capped(out_path), _read_capped(err_path)
     rc = p.returncode
     # RLIMIT_CPU delivers SIGXCPU/SIGKILL: count that as a timeout too
     if IS_LINUX and rc is not None and rc < 0 and -rc in (9, 24):
