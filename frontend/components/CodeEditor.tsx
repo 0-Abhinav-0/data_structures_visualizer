@@ -2,9 +2,14 @@
 
 import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
 import { Lock } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useTraceLab } from "@/lib/store";
+
+const FONT_KEY = "tracelab.editorFontSize";
+const DEFAULT_FONT = 13;
+const MIN_FONT = 10;
+const MAX_FONT = 22;
 
 type MonacoEditor = Parameters<OnMount>[0];
 type Monaco = Parameters<OnMount>[1];
@@ -61,49 +66,127 @@ export function CodeEditor() {
   const monacoRef = useRef<Monaco | null>(null);
   const decoRef = useRef<ReturnType<MonacoEditor["createDecorationsCollection"]> | null>(null);
 
+  const playing = useTraceLab((s) => s.playing);
+  const [fontSize, setFontSize] = useState(DEFAULT_FONT);
+  const [mounted, setMounted] = useState(false);
+
   const replaying = Boolean(trace && trace.steps.length);
   const locked = replaying || status === "running";
-  const current = replaying ? trace!.steps[step]?.line : undefined;
+  // `next`: the line about to run. `ran`: the line whose effects the picture shows now.
+  const next = replaying ? trace!.steps[step]?.line : undefined;
+  const ran = replaying && step > 0 ? trace!.steps[step - 1]?.line : undefined;
   const lastStep = replaying ? trace!.steps.length - 1 : -1;
   const errorLine = error?.line && (!replaying || step === lastStep) ? error.line : undefined;
+
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem(FONT_KEY));
+      if (saved >= MIN_FONT && saved <= MAX_FONT) setFontSize(saved);
+    } catch {
+      /* storage unavailable: keep default */
+    }
+  }, []);
+
+  const changeFont = (delta: number) => {
+    setFontSize((f) => {
+      const n = Math.max(MIN_FONT, Math.min(MAX_FONT, f + delta));
+      try {
+        localStorage.setItem(FONT_KEY, String(n));
+      } catch {
+        /* ignore */
+      }
+      return n;
+    });
+  };
 
   const onMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
     monacoRef.current = monaco;
     decoRef.current = editor.createDecorationsCollection();
+    setMounted(true);
   };
 
-  // current-line highlight + auto-scroll
+  // "ran" + "next" markers + auto-scroll
   useEffect(() => {
     const editor = editorRef.current;
     const monaco = monacoRef.current;
-    if (!editor || !monaco || !decoRef.current) return;
-    const decos: Parameters<MonacoEditor["createDecorationsCollection"]>[0] = [];
-    if (current) {
-      decos!.push({
-        range: new monaco.Range(current, 1, current, 1),
-        options: { isWholeLine: true, className: "tl-line-current", glyphMarginClassName: "tl-glyph-current" },
+    const model = editor?.getModel();
+    if (!editor || !monaco || !model || !decoRef.current) return;
+    const decos: NonNullable<Parameters<MonacoEditor["createDecorationsCollection"]>[0]> = [];
+    const tag = (line: number, content: string, cls: string) => {
+      const end = model.getLineMaxColumn(line);
+      // an empty range is hidden by Monaco unless showIfCollapsed is set
+      decos.push({
+        range: new monaco.Range(line, end, line, end),
+        options: { showIfCollapsed: true, after: { content, inlineClassName: cls } },
       });
+    };
+    const valid = (l?: number) => l !== undefined && l >= 1 && l <= model.getLineCount();
+    if (valid(ran) && ran === next) {
+      decos.push({
+        range: new monaco.Range(ran!, 1, ran!, 1),
+        options: { isWholeLine: true, className: "tl-line-ran tl-line-next", glyphMarginClassName: "tl-glyph-ran" },
+      });
+      tag(ran!, "   ◀ ran · runs next", "tl-tag-ran");
+    } else {
+      if (valid(ran)) {
+        decos.push({
+          range: new monaco.Range(ran!, 1, ran!, 1),
+          options: { isWholeLine: true, className: "tl-line-ran", glyphMarginClassName: "tl-glyph-ran" },
+        });
+        tag(ran!, "   ◀ ran", "tl-tag-ran");
+      }
+      if (valid(next)) {
+        decos.push({
+          range: new monaco.Range(next!, 1, next!, 1),
+          options: { isWholeLine: true, className: "tl-line-next", glyphMarginClassName: "tl-glyph-next" },
+        });
+        tag(next!, "   next", "tl-tag-next");
+      }
     }
-    if (errorLine) {
-      decos!.push({
-        range: new monaco.Range(errorLine, 1, errorLine, 1),
+    if (valid(errorLine)) {
+      decos.push({
+        range: new monaco.Range(errorLine!, 1, errorLine!, 1),
         options: { isWholeLine: true, className: "tl-line-error", glyphMarginClassName: "tl-glyph-error" },
       });
     }
-    decoRef.current.set(decos!);
-    const target = current ?? errorLine;
-    if (target) editor.revealLineInCenterIfOutsideViewport(target, 0 /* smooth */);
-  }, [current, errorLine]);
+    decoRef.current.set(decos);
+    const target = next ?? errorLine;
+    // jump instantly while playing so the marker never trails the picture
+    if (valid(target)) editor.revealLineInCenterIfOutsideViewport(target!, playing ? 1 : 0);
+  }, [ran, next, errorLine, playing, mounted]);
 
   return (
-    <div className="relative h-full min-h-[280px] overflow-hidden rounded-md border border-border bg-[#09090b]">
-      {locked && (
-        <div className="pointer-events-none absolute right-3 top-2 z-10 flex items-center gap-1 rounded-md border border-border bg-panel/90 px-1.5 py-0.5 text-[11px] text-muted">
-          <Lock className="h-3 w-3" />
-          {status === "running" ? "tracing" : "read-only during replay"}
+    <div className="relative h-full min-h-[240px] overflow-hidden rounded-md border border-border bg-[#09090b]">
+      <div className="absolute right-3 top-2 z-10 flex items-center gap-1.5">
+        {locked && (
+          <span className="flex items-center gap-1 rounded-md border border-border bg-panel/90 px-1.5 py-0.5 text-[11px] text-muted">
+            <Lock className="h-3 w-3" />
+            {status === "running" ? "tracing" : "read-only"}
+          </span>
+        )}
+        <div className="flex items-center rounded-md border border-border bg-panel/90 text-[11px] text-muted">
+          <button
+            className="px-1.5 py-0.5 hover:text-fg disabled:opacity-40"
+            onClick={() => changeFont(-1)}
+            disabled={fontSize <= MIN_FONT}
+            aria-label="Smaller code text"
+            title="Smaller code text"
+          >
+            A−
+          </button>
+          <span className="w-6 text-center font-mono tabular-nums">{fontSize}</span>
+          <button
+            className="px-1.5 py-0.5 hover:text-fg disabled:opacity-40"
+            onClick={() => changeFont(1)}
+            disabled={fontSize >= MAX_FONT}
+            aria-label="Larger code text"
+            title="Larger code text"
+          >
+            A+
+          </button>
         </div>
-      )}
+      </div>
       <Editor
         height="100%"
         language="cpp"
@@ -118,8 +201,8 @@ export function CodeEditor() {
           domReadOnly: locked,
           minimap: { enabled: false },
           fontFamily: "var(--font-mono), ui-monospace, monospace",
-          fontSize: 13,
-          lineHeight: 20,
+          fontSize,
+          lineHeight: Math.round(fontSize * 1.55),
           glyphMargin: true,
           lineNumbersMinChars: 3,
           lineDecorationsWidth: 6,

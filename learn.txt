@@ -407,6 +407,78 @@ PHASE 2: FRONTEND (Next.js UI)
   FIX      Delete .next and rebuild from scratch; it built cleanly.
   LESSON   When a build error names a file that obviously exists, suspect
            the cache before the code.
+           (Root cause found later: see #41.)
+
+#39 "No synchronization between the code and the visualization"
+  SYMPTOM  While playing, the highlighted line didn't seem to match what
+           changed in the visualization.
+  CAUSE    Measured first: the highlight was correct and on screen at every
+           sampled moment. The mismatch was in meaning:
+           (a) the highlight showed the line ABOUT TO run, while the cells,
+               variables and output showed what the PREVIOUS line did, so
+               every change appeared one line "late";
+           (b) one source line can be several steps (for-loop init / cond /
+               body / increment), so the highlight sat still while values
+               changed.
+  FIX      The editor marks two lines: "◀ ran" (solid accent: the line that
+           caused what you see) and "next" (outlined). A "What just happened"
+           strip spells it out: "Line 6 ran · arr[0]: 2 → 4 · Next: line 6
+           reads arr[1]". Scrolling jumps instantly while playing.
+  LESSON   Before fixing "out of sync", measure whether it really is.
+           Often the data is right and the UI doesn't explain its timing
+           convention. Name the cause-and-effect pair explicitly.
+
+#40 My own measuring script lied
+  SYMPTOM  The sync probe reported 16/16 mismatches ("player L320, editor
+           L32").
+  CAUSE    The regex read the footer's text, where "L32" is directly
+           followed by "0.5 s / step", so it captured "320".
+  FIX      Read the specific element instead of scraping concatenated
+           text, and sample related values in ONE evaluate call (two calls
+           can straddle a step change while playing).
+  LESSON   Test tooling has bugs too. When a measurement is surprising,
+           check the measurement first.
+
+#41 My test builds were overwriting the user's running dev server
+  SYMPTOM  `next start` on my test port failed ("no production build"),
+           and earlier a build failed on icon.svg (#38).
+  CAUSE    The user was running `npm run dev` (port 3000). `next dev` and
+           `next build` both write to frontend/.next, so each of my builds
+           clobbered the dev server's files and vice versa.
+  FIX      next.config.mjs reads distDir from NEXT_DIST_DIR; my test builds
+           use .next-test (gitignored as .next-*/), so the user's .next is
+           never touched.
+  LESSON   Check what is already running (ports, processes) before
+           building or starting servers in a shared folder. Two tools must
+           never share one build directory.
+
+#42 Inline "◀ ran / next" tags were invisible
+  SYMPTOM  Line markers worked, but the text tags after the line were
+           missing.
+  CAUSE    The tag decoration has an empty range (a point at the line end);
+           Monaco hides collapsed decorations by default.
+  FIX      showIfCollapsed: true on the tag decoration.
+  LESSON   Editor APIs have silent defaults; verify each visual element in
+           a screenshot, not just that the code runs.
+
+#43 A check passed for the wrong element
+  SYMPTOM  "Input panel open during replay: true" after adding auto-collapse.
+  CAUSE    The check looked for any <textarea>; Monaco keeps a hidden
+           textarea of its own.
+  FIX      Target the stdin box specifically
+           (textarea[placeholder="program input"]).
+  LESSON   Selectors in tests must be specific enough that a third-party
+           widget can't satisfy them.
+
+#44 "No visible change" when a structure appeared
+  SYMPTOM  At step 2 the strip said "Line 5 ran · no visible change", but
+           arr had just appeared as [2, 4, 6].
+  CAUSE    Coming into scope produces no event (by design in the
+           post-processor), and the summary only read events.
+  FIX      The summary also compares in_scope between steps: "arr =
+           [2,4,6]" / "arr out of scope".
+  LESSON   Describe what the user sees change, which can be more than
+           what the event stream records.
 
 
 ------------------------------------------------------------------------

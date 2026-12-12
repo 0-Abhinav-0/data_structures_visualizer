@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.2.2: Code ↔ visualization sync, resizable code view (2026-12-12)
+
+### Added
+- **"◀ ran" and "next" markers in the editor.** The solid accent line is the
+  line that caused what the visualization shows now; the outlined line is about
+  to run. When they're the same line (loop parts) it reads "◀ ran · runs next".
+- **"What just happened" strip** above the visualization:
+  `Line 6 ran · arr[0]: 2 → 4 · Next: line 6 reads arr[1]`. It covers writes,
+  variables, push/pop, map insert/erase, calls and returns, path changes,
+  structures entering or leaving scope, and what the next line will read
+  (including DP cache hits and map lookups).
+- **Resizable code view**: drag the divider between code and visualization
+  (or focus it and use ←/→, Shift for bigger steps; double-click resets). The
+  width is remembered per browser.
+- **Code text size** controls (A− / A+, 10–22 px), remembered per browser.
+- The Input panel collapses automatically during replay (more room for code)
+  and reopens on Edit.
+
+### Changed
+- While playing, the editor jumps to the next line instantly instead of
+  smooth-scrolling, so the marker never trails the picture.
+- `NEXT_DIST_DIR` sets Next's build folder, so test builds no longer collide
+  with a running `npm run dev` (which caused the 0.2.1 icon.svg build error).
+
+### Verified
+- Stepping: the markers match the trace on 8/8 steps; while playing 6/6.
+- The divider drag widened the code column 631 → 928 px and was remembered;
+  text size 13 → 15 px; the player stays uncovered; no page errors; all 5
+  window sizes pass the layout check.
+- learn.txt #39–#44.
+
 ## 0.2.1: Layout fixes (2026-12-12)
 
 ### Fixed

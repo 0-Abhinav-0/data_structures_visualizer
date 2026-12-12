@@ -8,6 +8,7 @@ import { Array1D } from "@/components/renderers/Array1D";
 import { RawValue } from "@/components/renderers/RawValue";
 import { Badge } from "@/components/ui/badge";
 import { Panel } from "@/components/ui/panel";
+import { describeStep } from "@/lib/describe";
 import { useTraceLab } from "@/lib/store";
 import { cn, formatValue } from "@/lib/utils";
 
@@ -201,6 +202,52 @@ function ViewsPreview({ step }: { step: TraceStep }) {
   );
 }
 
+const MAX_ITEMS = 6;
+
+/**
+ * Ties the picture to the code: "Line 6 ran → arr[1]: 4 → 8", then what the
+ * next line will read. Matches the "◀ ran" / "next" markers in the editor.
+ */
+function StepStoryBar({ step, prev }: { step: TraceStep; prev?: TraceStep }) {
+  if (!prev) {
+    return (
+      <div className="rounded-md border border-border bg-panel px-3 py-2 text-[12px] text-muted">
+        Paused <span className="text-fg">before</span> line <span className="font-mono text-fg">{step.line}</span> runs,
+        so nothing has happened yet. Press <span className="text-fg">Next</span> or <span className="text-fg">Play</span>.
+        Afterwards, <span className="text-accent">◀ ran</span> marks the line that caused what you see, and{" "}
+        <span className="text-fg">next</span> marks the line about to run.
+      </div>
+    );
+  }
+  const { changes, reads } = describeStep(step, prev);
+  const shown = changes.slice(0, MAX_ITEMS);
+  return (
+    <div className="rounded-md border border-l-2 border-border border-l-accent bg-panel px-3 py-2" aria-live="polite">
+      <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[12px]">
+        <span className="shrink-0 font-medium text-accent">Line {prev.line} ran</span>
+        {shown.length === 0 ? (
+          <span className="text-subtle">no visible change</span>
+        ) : (
+          shown.map((c, i) => (
+            <span key={i} className="rounded-[4px] bg-bg px-1.5 py-px font-mono text-[12px] text-fg">
+              {c}
+            </span>
+          ))
+        )}
+        {changes.length > MAX_ITEMS && <span className="text-subtle">+{changes.length - MAX_ITEMS} more</span>}
+      </p>
+      <p className="mt-1 text-[12px] text-muted">
+        Next: line <span className="font-mono text-fg">{step.line}</span>
+        {reads.length > 0 && (
+          <>
+            {" "}reads <span className="font-mono text-fg">{reads.slice(0, 4).join(", ")}</span>
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
 function EmptyState() {
   return (
     <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-2 text-center">
@@ -247,13 +294,7 @@ export function Visualization() {
   return (
     <div className="space-y-3">
       <ErrorBanner />
-      {stepIndex === 0 && (
-        <p className="rounded-md border border-border bg-panel px-3 py-2 text-[12px] text-muted">
-          Each step shows the program paused <span className="text-fg">just before</span> the highlighted line runs, so at
-          step 1 nothing has happened yet. Press <span className="text-fg">Next</span> or{" "}
-          <span className="text-fg">Play</span> to start.
-        </p>
-      )}
+      <StepStoryBar step={step} prev={prev} />
       {primaryState && <StructurePanel state={primaryState} events={step.events} stepKey={stepIndex} primary />}
       {secondary.length > 0 && (
         <div className="grid gap-3 xl:grid-cols-2">

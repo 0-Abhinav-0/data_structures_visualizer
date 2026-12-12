@@ -40,6 +40,12 @@ Open http://localhost:3000, pick an example (or paste code), choose what to
 visualize under **Input → Structures**, and press **Run**. Step with the
 arrows, press play, or drag the timeline. **Edit** leaves replay mode.
 
+Reading a step: in the editor, **◀ ran** (solid) is the line that caused what
+you see, and **next** (outlined) is the line about to run. The strip above the
+visualization says the same in words, e.g. `Line 6 ran · arr[0]: 2 → 4`.
+Drag the divider between code and visualization to resize, and use **A− / A+**
+in the editor for text size.
+
 The UI proxies `/api/*` to `TRACELAB_API_URL` (default `http://127.0.0.1:8000`),
 so the browser only talks to one origin. The Monaco editor itself is loaded
 from a CDN, so the page needs internet access.

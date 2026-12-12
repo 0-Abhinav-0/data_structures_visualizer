@@ -225,7 +225,13 @@ export function InputPanel() {
   const [open, setOpen] = useState(true);
   const [advanced, setAdvanced] = useState(false);
   const s = useTraceLab();
-  const disabled = s.status === "running" || Boolean(s.trace?.steps.length);
+  const replaying = Boolean(s.trace?.steps.length);
+  const disabled = s.status === "running" || replaying;
+
+  // Give the code editor room during replay; reopen when editing again.
+  useEffect(() => {
+    setOpen(!replaying);
+  }, [replaying]);
 
   const summary = useMemo(() => {
     const parts = s.structures.filter((r) => r.hint_variable).map((r) => `${r.hint_variable}: ${r.type}`);

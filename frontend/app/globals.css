@@ -41,15 +41,36 @@ body {
   font-feature-settings: "cv11", "ss01";
 }
 
-/* Monaco decorations (global class names are required by Monaco). */
-.tl-line-current {
-  background: hsl(var(--accent) / 0.16);
+/* Monaco decorations (global class names are required by Monaco).
+   "ran"  = the line whose effects the visualization shows right now (solid accent)
+   "next" = the line about to run (outlined) */
+.tl-line-ran {
+  background: hsl(var(--accent) / 0.18);
 }
-.tl-glyph-current {
+.tl-glyph-ran {
   background: hsl(var(--accent));
   width: 3px !important;
   margin-left: 6px;
   border-radius: 2px;
+}
+.tl-line-next {
+  box-shadow: inset 0 0 0 1px hsl(var(--accent) / 0.45);
+  border-radius: 3px;
+}
+.tl-glyph-next {
+  border: 1px solid hsl(var(--accent) / 0.8);
+  width: 3px !important;
+  margin-left: 6px;
+  border-radius: 2px;
+}
+.tl-tag-ran {
+  color: hsl(var(--accent));
+  font-size: 0.85em;
+  font-style: normal;
+}
+.tl-tag-next {
+  color: hsl(var(--muted));
+  font-size: 0.85em;
 }
 .tl-line-error {
   background: hsl(var(--danger) / 0.16);
