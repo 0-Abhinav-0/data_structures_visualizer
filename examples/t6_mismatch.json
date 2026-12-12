@@ -1,0 +1,8 @@
+{
+  "description": "T6 — dp_2d hinted on a 1-D vector must be rejected before execution",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t6_mismatch.cpp", "stdin": "",
+  "structures": [{"type": "dp_2d", "hint_variable": "dp"}],
+  "views": [], "watch": [],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

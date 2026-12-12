@@ -1,0 +1,8 @@
+{
+  "description": "T1 — array doubling: 2,4,6 -> 4,4,6 -> 4,8,6 -> 4,8,12",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t1_array.cpp", "stdin": "",
+  "structures": [{"type": "array_1d", "hint_variable": "arr", "primary": true}],
+  "views": [], "watch": ["i"],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

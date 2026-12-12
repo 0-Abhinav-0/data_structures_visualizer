@@ -1,0 +1,643 @@
+{
+ "trace_id": "6ac26a814c394367b2551c8a58652086",
+ "steps": [
+  {
+   "step": 0,
+   "line": 5,
+   "file": "main.cpp",
+   "stdout_so_far": "",
+   "stderr_so_far": "",
+   "locals": {},
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": false,
+     "value": null,
+     "flags": {
+      "primary": true
+     }
+    }
+   },
+   "views": {},
+   "events": []
+  },
+  {
+   "step": 1,
+   "line": 6,
+   "file": "main.cpp",
+   "stdout_so_far": "",
+   "stderr_so_far": "",
+   "locals": {
+    "arr": [
+     2,
+     4,
+     6
+    ]
+   },
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": true,
+     "value": [
+      2,
+      4,
+      6
+     ],
+     "flags": {
+      "primary": true
+     },
+     "length": 3
+    }
+   },
+   "views": {},
+   "events": []
+  },
+  {
+   "step": 2,
+   "line": 6,
+   "file": "main.cpp",
+   "stdout_so_far": "",
+   "stderr_so_far": "",
+   "locals": {
+    "i": 0,
+    "arr": [
+     2,
+     4,
+     6
+    ]
+   },
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": true,
+     "value": [
+      2,
+      4,
+      6
+     ],
+     "flags": {
+      "primary": true
+     },
+     "length": 3
+    }
+   },
+   "views": {},
+   "events": [
+    {
+     "kind": "var_write",
+     "name": "i",
+     "old": null,
+     "new": 0
+    }
+   ]
+  },
+  {
+   "step": 3,
+   "line": 6,
+   "file": "main.cpp",
+   "stdout_so_far": "",
+   "stderr_so_far": "",
+   "locals": {
+    "i": 0,
+    "arr": [
+     4,
+     4,
+     6
+    ]
+   },
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": true,
+     "value": [
+      4,
+      4,
+      6
+     ],
+     "flags": {
+      "primary": true
+     },
+     "length": 3
+    }
+   },
+   "views": {},
+   "events": [
+    {
+     "kind": "structure_write",
+     "name": "arr",
+     "path": [
+      0
+     ],
+     "old": 2,
+     "new": 4
+    }
+   ]
+  },
+  {
+   "step": 4,
+   "line": 6,
+   "file": "main.cpp",
+   "stdout_so_far": "",
+   "stderr_so_far": "",
+   "locals": {
+    "i": 1,
+    "arr": [
+     4,
+     4,
+     6
+    ]
+   },
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": true,
+     "value": [
+      4,
+      4,
+      6
+     ],
+     "flags": {
+      "primary": true
+     },
+     "length": 3
+    }
+   },
+   "views": {},
+   "events": [
+    {
+     "kind": "var_write",
+     "name": "i",
+     "old": 0,
+     "new": 1
+    }
+   ]
+  },
+  {
+   "step": 5,
+   "line": 6,
+   "file": "main.cpp",
+   "stdout_so_far": "",
+   "stderr_so_far": "",
+   "locals": {
+    "i": 1,
+    "arr": [
+     4,
+     8,
+     6
+    ]
+   },
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": true,
+     "value": [
+      4,
+      8,
+      6
+     ],
+     "flags": {
+      "primary": true
+     },
+     "length": 3
+    }
+   },
+   "views": {},
+   "events": [
+    {
+     "kind": "structure_write",
+     "name": "arr",
+     "path": [
+      1
+     ],
+     "old": 4,
+     "new": 8
+    }
+   ]
+  },
+  {
+   "step": 6,
+   "line": 6,
+   "file": "main.cpp",
+   "stdout_so_far": "",
+   "stderr_so_far": "",
+   "locals": {
+    "i": 2,
+    "arr": [
+     4,
+     8,
+     6
+    ]
+   },
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": true,
+     "value": [
+      4,
+      8,
+      6
+     ],
+     "flags": {
+      "primary": true
+     },
+     "length": 3
+    }
+   },
+   "views": {},
+   "events": [
+    {
+     "kind": "var_write",
+     "name": "i",
+     "old": 1,
+     "new": 2
+    }
+   ]
+  },
+  {
+   "step": 7,
+   "line": 6,
+   "file": "main.cpp",
+   "stdout_so_far": "",
+   "stderr_so_far": "",
+   "locals": {
+    "i": 2,
+    "arr": [
+     4,
+     8,
+     12
+    ]
+   },
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": true,
+     "value": [
+      4,
+      8,
+      12
+     ],
+     "flags": {
+      "primary": true
+     },
+     "length": 3
+    }
+   },
+   "views": {},
+   "events": [
+    {
+     "kind": "structure_write",
+     "name": "arr",
+     "path": [
+      2
+     ],
+     "old": 6,
+     "new": 12
+    }
+   ]
+  },
+  {
+   "step": 8,
+   "line": 6,
+   "file": "main.cpp",
+   "stdout_so_far": "",
+   "stderr_so_far": "",
+   "locals": {
+    "i": 3,
+    "arr": [
+     4,
+     8,
+     12
+    ]
+   },
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": true,
+     "value": [
+      4,
+      8,
+      12
+     ],
+     "flags": {
+      "primary": true
+     },
+     "length": 3
+    }
+   },
+   "views": {},
+   "events": [
+    {
+     "kind": "var_write",
+     "name": "i",
+     "old": 2,
+     "new": 3
+    }
+   ]
+  },
+  {
+   "step": 9,
+   "line": 7,
+   "file": "main.cpp",
+   "stdout_so_far": "",
+   "stderr_so_far": "",
+   "locals": {
+    "arr": [
+     4,
+     8,
+     12
+    ]
+   },
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": true,
+     "value": [
+      4,
+      8,
+      12
+     ],
+     "flags": {
+      "primary": true
+     },
+     "length": 3
+    }
+   },
+   "views": {},
+   "events": [
+    {
+     "kind": "structure_read",
+     "name": "arr",
+     "path": [
+      0
+     ],
+     "hit": false
+    },
+    {
+     "kind": "structure_read",
+     "name": "arr",
+     "path": [
+      1
+     ],
+     "hit": false
+    },
+    {
+     "kind": "structure_read",
+     "name": "arr",
+     "path": [
+      2
+     ],
+     "hit": false
+    }
+   ]
+  },
+  {
+   "step": 10,
+   "line": 7,
+   "file": "main.cpp",
+   "stdout_so_far": "4 ",
+   "stderr_so_far": "",
+   "locals": {
+    "arr": [
+     4,
+     8,
+     12
+    ]
+   },
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": true,
+     "value": [
+      4,
+      8,
+      12
+     ],
+     "flags": {
+      "primary": true
+     },
+     "length": 3
+    }
+   },
+   "views": {},
+   "events": [
+    {
+     "kind": "structure_read",
+     "name": "arr",
+     "path": [
+      0
+     ],
+     "hit": false
+    },
+    {
+     "kind": "structure_read",
+     "name": "arr",
+     "path": [
+      1
+     ],
+     "hit": false
+    },
+    {
+     "kind": "structure_read",
+     "name": "arr",
+     "path": [
+      2
+     ],
+     "hit": false
+    }
+   ]
+  },
+  {
+   "step": 11,
+   "line": 7,
+   "file": "main.cpp",
+   "stdout_so_far": "4 8 ",
+   "stderr_so_far": "",
+   "locals": {
+    "arr": [
+     4,
+     8,
+     12
+    ]
+   },
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": true,
+     "value": [
+      4,
+      8,
+      12
+     ],
+     "flags": {
+      "primary": true
+     },
+     "length": 3
+    }
+   },
+   "views": {},
+   "events": [
+    {
+     "kind": "structure_read",
+     "name": "arr",
+     "path": [
+      0
+     ],
+     "hit": false
+    },
+    {
+     "kind": "structure_read",
+     "name": "arr",
+     "path": [
+      1
+     ],
+     "hit": false
+    },
+    {
+     "kind": "structure_read",
+     "name": "arr",
+     "path": [
+      2
+     ],
+     "hit": false
+    }
+   ]
+  },
+  {
+   "step": 12,
+   "line": 7,
+   "file": "main.cpp",
+   "stdout_so_far": "4 8 12",
+   "stderr_so_far": "",
+   "locals": {
+    "arr": [
+     4,
+     8,
+     12
+    ]
+   },
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": true,
+     "value": [
+      4,
+      8,
+      12
+     ],
+     "flags": {
+      "primary": true
+     },
+     "length": 3
+    }
+   },
+   "views": {},
+   "events": [
+    {
+     "kind": "structure_read",
+     "name": "arr",
+     "path": [
+      0
+     ],
+     "hit": false
+    },
+    {
+     "kind": "structure_read",
+     "name": "arr",
+     "path": [
+      1
+     ],
+     "hit": false
+    },
+    {
+     "kind": "structure_read",
+     "name": "arr",
+     "path": [
+      2
+     ],
+     "hit": false
+    }
+   ]
+  },
+  {
+   "step": 13,
+   "line": 8,
+   "file": "main.cpp",
+   "stdout_so_far": "4 8 12\n",
+   "stderr_so_far": "",
+   "locals": {
+    "arr": [
+     4,
+     8,
+     12
+    ]
+   },
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": true,
+     "value": [
+      4,
+      8,
+      12
+     ],
+     "flags": {
+      "primary": true
+     },
+     "length": 3
+    }
+   },
+   "views": {},
+   "events": []
+  },
+  {
+   "step": 14,
+   "line": 9,
+   "file": "main.cpp",
+   "stdout_so_far": "4 8 12\n",
+   "stderr_so_far": "",
+   "locals": {
+    "arr": [
+     4,
+     8,
+     12
+    ]
+   },
+   "structures": {
+    "arr": {
+     "type": "array_1d",
+     "name": "arr",
+     "in_scope": true,
+     "value": [
+      4,
+      8,
+      12
+     ],
+     "flags": {
+      "primary": true
+     },
+     "length": 3
+    }
+   },
+   "views": {},
+   "events": []
+  }
+ ],
+ "truncated": false,
+ "command": "g++ -std=c++17 -g -O0 main.cpp prelude.cpp -o prog && gdb -batch -x trace.py ./prog",
+ "program_stdout": "4 8 12\n",
+ "exit_code": 0
+}

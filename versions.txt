@@ -1,0 +1,16 @@
+enum StructureType {
+  // v1
+  ARRAY_1D      = "array_1d",
+  ARRAY_2D      = "array_2d",
+  DP_1D         = "dp_1d",
+  DP_2D         = "dp_2d",
+  STACK         = "stack",
+  QUEUE         = "queue",
+  // v2
+  LINKED_LIST   = "linked_list",
+  HEAP          = "heap",
+  RECURSION_TREE= "recursion_tree",
+  // v3 (stub only — disable in UI)
+  TREE          = "tree",
+  GRAPH         = "graph",
+}

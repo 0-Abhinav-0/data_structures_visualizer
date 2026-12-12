@@ -1,0 +1,11 @@
+{
+  "description": "T2 — memoised DP (n x 4) with call stack; answer 210",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t2_dp.cpp", "stdin": "3\n10 40 70\n20 50 80\n30 60 90\n",
+  "structures": [
+    {"type": "dp_2d", "hint_variable": "dp", "mode": "memo", "primary": true},
+    {"type": "array_2d", "hint_variable": "mat"}
+  ],
+  "views": [{"type": "call_stack"}], "watch": [],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

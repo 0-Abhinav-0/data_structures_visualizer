@@ -1,0 +1,8 @@
+{
+  "description": "T3 — stack: [1] -> [1,2] -> [1]",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t3_stack.cpp", "stdin": "",
+  "structures": [{"type": "stack", "hint_variable": "st", "primary": true}],
+  "views": [], "watch": [],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

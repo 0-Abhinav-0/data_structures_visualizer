@@ -1,0 +1,7 @@
+{
+  "description": "T7 — infinite loop: killed at the time limit, trace truncated",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t7_timeout.cpp", "stdin": "",
+  "structures": [], "views": [], "watch": ["i"],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 300}
+}

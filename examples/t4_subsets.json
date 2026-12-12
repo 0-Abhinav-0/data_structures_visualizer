@@ -1,0 +1,9 @@
+{
+  "description": "T4 — backtracking subsets: path chips push/pop, dfs frames nest",
+  "language": "cpp", "std": "c++17",
+  "source_file": "t4_subsets.cpp", "stdin": "",
+  "structures": [{"type": "array_1d", "hint_variable": "nums"}],
+  "views": [{"type": "call_stack", "include": ["main", "dfs"]}, {"type": "backtrack_path", "hint_variable": "path"}],
+  "watch": [],
+  "limits": {"time_ms": 2000, "memory_mb": 256, "max_steps": 5000}
+}

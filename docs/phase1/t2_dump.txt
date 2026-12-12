@@ -1,0 +1,1298 @@
+$ g++ -std=c++17 -g -O0 main.cpp prelude.cpp -o prog && gdb -batch -x trace.py ./prog
+steps=183 truncated=False exit_code=0
+
+#0    L32  cin >> n;
+      locals  n=0
+      dp_2d    dp = — not in scope —
+      array_2d mat = — not in scope —
+      stack   main#0()
+
+#1    L33  vector<vector<int>> mat(n, vector<int>(3));
+      locals  n=3
+      dp_2d    dp = — not in scope —
+      array_2d mat = — not in scope —
+      stack   main#0()
+      · var_write       {"name": "n", "old": 0, "new": 3}
+
+#2    L34  for (auto& row : mat)
+      locals  n=3, mat=[[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+      stack   main#0()
+
+#3    L35  for (auto& x : row) cin >> x;
+      locals  row=[0, 0, 0], n=3, mat=[[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+      stack   main#0()
+      · var_write       {"name": "row", "old": null, "new": [0, 0, 0]}
+
+#4    L35  for (auto& x : row) cin >> x;
+      locals  row=[10, 0, 0], n=3, mat=[[10, 0, 0], [0, 0, 0], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 0, 0], [0, 0, 0], [0, 0, 0]]
+      stack   main#0()
+      · var_write       {"name": "row", "old": [0, 0, 0], "new": [10, 0, 0]}
+      · structure_write {"name": "mat", "path": [0, 0], "old": 0, "new": 10}
+
+#5    L35  for (auto& x : row) cin >> x;
+      locals  row=[10, 40, 0], n=3, mat=[[10, 40, 0], [0, 0, 0], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 0], [0, 0, 0], [0, 0, 0]]
+      stack   main#0()
+      · var_write       {"name": "row", "old": [10, 0, 0], "new": [10, 40, 0]}
+      · structure_write {"name": "mat", "path": [0, 1], "old": 0, "new": 40}
+
+#6    L35  for (auto& x : row) cin >> x;
+      locals  row=[10, 40, 70], n=3, mat=[[10, 40, 70], [0, 0, 0], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [0, 0, 0], [0, 0, 0]]
+      stack   main#0()
+      · var_write       {"name": "row", "old": [10, 40, 0], "new": [10, 40, 70]}
+      · structure_write {"name": "mat", "path": [0, 2], "old": 0, "new": 70}
+
+#7    L34  for (auto& row : mat)
+      locals  row=[10, 40, 70], n=3, mat=[[10, 40, 70], [0, 0, 0], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [0, 0, 0], [0, 0, 0]]
+      stack   main#0()
+
+#8    L34  for (auto& row : mat)
+      locals  n=3, mat=[[10, 40, 70], [0, 0, 0], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [0, 0, 0], [0, 0, 0]]
+      stack   main#0()
+
+#9    L35  for (auto& x : row) cin >> x;
+      locals  x=70, row=[0, 0, 0], n=3, mat=[[10, 40, 70], [0, 0, 0], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [0, 0, 0], [0, 0, 0]]
+      stack   main#0()
+      · var_write       {"name": "x", "old": null, "new": 70}
+      · var_write       {"name": "row", "old": null, "new": [0, 0, 0]}
+
+#10   L35  for (auto& x : row) cin >> x;
+      locals  row=[0, 0, 0], n=3, mat=[[10, 40, 70], [0, 0, 0], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [0, 0, 0], [0, 0, 0]]
+      stack   main#0()
+
+#11   L35  for (auto& x : row) cin >> x;
+      locals  row=[20, 0, 0], n=3, mat=[[10, 40, 70], [20, 0, 0], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 0, 0], [0, 0, 0]]
+      stack   main#0()
+      · var_write       {"name": "row", "old": [0, 0, 0], "new": [20, 0, 0]}
+      · structure_write {"name": "mat", "path": [1, 0], "old": 0, "new": 20}
+
+#12   L35  for (auto& x : row) cin >> x;
+      locals  row=[20, 50, 0], n=3, mat=[[10, 40, 70], [20, 50, 0], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 0], [0, 0, 0]]
+      stack   main#0()
+      · var_write       {"name": "row", "old": [20, 0, 0], "new": [20, 50, 0]}
+      · structure_write {"name": "mat", "path": [1, 1], "old": 0, "new": 50}
+
+#13   L35  for (auto& x : row) cin >> x;
+      locals  row=[20, 50, 80], n=3, mat=[[10, 40, 70], [20, 50, 80], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [0, 0, 0]]
+      stack   main#0()
+      · var_write       {"name": "row", "old": [20, 50, 0], "new": [20, 50, 80]}
+      · structure_write {"name": "mat", "path": [1, 2], "old": 0, "new": 80}
+
+#14   L34  for (auto& row : mat)
+      locals  row=[20, 50, 80], n=3, mat=[[10, 40, 70], [20, 50, 80], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [0, 0, 0]]
+      stack   main#0()
+
+#15   L34  for (auto& row : mat)
+      locals  n=3, mat=[[10, 40, 70], [20, 50, 80], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [0, 0, 0]]
+      stack   main#0()
+
+#16   L35  for (auto& x : row) cin >> x;
+      locals  x=80, row=[0, 0, 0], n=3, mat=[[10, 40, 70], [20, 50, 80], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [0, 0, 0]]
+      stack   main#0()
+      · var_write       {"name": "x", "old": null, "new": 80}
+      · var_write       {"name": "row", "old": null, "new": [0, 0, 0]}
+
+#17   L35  for (auto& x : row) cin >> x;
+      locals  row=[0, 0, 0], n=3, mat=[[10, 40, 70], [20, 50, 80], [0, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [0, 0, 0]]
+      stack   main#0()
+
+#18   L35  for (auto& x : row) cin >> x;
+      locals  row=[30, 0, 0], n=3, mat=[[10, 40, 70], [20, 50, 80], [30, 0, 0]]
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 0, 0]]
+      stack   main#0()
+      · var_write       {"name": "row", "old": [0, 0, 0], "new": [30, 0, 0]}
+      · structure_write {"name": "mat", "path": [2, 0], "old": 0, "new": 30}
+
+#19   L35  for (auto& x : row) cin >> x;
+      locals  row=[30, 60, 0], n=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 0…
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 0]]
+      stack   main#0()
+      · var_write       {"name": "row", "old": [30, 0, 0], "new": [30, 60, 0]}
+      · structure_write {"name": "mat", "path": [2, 1], "old": 0, "new": 60}
+
+#20   L35  for (auto& x : row) cin >> x;
+      locals  row=[30, 60, 90], n=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0()
+      · var_write       {"name": "row", "old": [30, 60, 0], "new": [30, 60, 90]}
+      · structure_write {"name": "mat", "path": [2, 2], "old": 0, "new": 90}
+
+#21   L34  for (auto& row : mat)
+      locals  row=[30, 60, 90], n=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0()
+
+#22   L36  cout << maximumPoints(mat, n) << endl;
+      locals  n=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0()
+
+#23   L26  vector<vector<int>> dp(n, vector<int>(4, -1));
+      locals  mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, n=3
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3)
+      · frame_push      {"frame": {"frame_id": 1, "fn_name": "maximumPoints", "args": {"mat": [[10, 40, 70], [20, 50, 80], …
+
+#24   L27  return f(n - 1, 3, mat, dp);
+      locals  mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, n=3, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3)
+
+#25   L8   if (dp[day][last] != -1) return dp[day][last];
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · frame_push      {"frame": {"frame_id": 2, "fn_name": "f", "args": {"day": 2, "last": 3, "mat": [[10, 40, 70], [20, …
+      · structure_read  {"name": "dp", "path": [2, 3], "hit": false}
+      · structure_read  {"name": "dp", "path": [2, 3], "hit": false}
+
+#26   L9   if (day == 0) {
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+
+#27   L15  int best = 0;
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+
+#28   L16  for (int t = 0; t < 3; t++) {
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, best=0
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · var_write       {"name": "best", "old": null, "new": 0}
+
+#29   L16  for (int t = 0; t < 3; t++) {
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=0, best=0
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · var_write       {"name": "t", "old": null, "new": 0}
+
+#30   L17  if (t != last) {
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=0, best=0
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+
+#31   L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=0, best=0
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · structure_read  {"name": "mat", "path": [2, 0], "hit": false}
+
+#32   L8   if (dp[day][last] != -1) return dp[day][last];
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · frame_push      {"frame": {"frame_id": 3, "fn_name": "f", "args": {"day": 1, "last": 0, "mat": [[10, 40, 70], [20, …
+      · structure_read  {"name": "dp", "path": [1, 0], "hit": false}
+      · structure_read  {"name": "dp", "path": [1, 0], "hit": false}
+
+#33   L9   if (day == 0) {
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+
+#34   L15  int best = 0;
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+
+#35   L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, best=0
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · var_write       {"name": "best", "old": null, "new": 0}
+
+#36   L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=0, best=0
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · var_write       {"name": "t", "old": null, "new": 0}
+
+#37   L17  if (t != last) {
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=0, best=0
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+
+#38   L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=0, best=0
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+
+#39   L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=1, best=0
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · var_write       {"name": "t", "old": 0, "new": 1}
+
+#40   L17  if (t != last) {
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=1, best=0
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+
+#41   L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=1, best=0
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · structure_read  {"name": "mat", "path": [1, 1], "hit": false}
+
+#42   L8   if (dp[day][last] != -1) return dp[day][last];
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · frame_push      {"frame": {"frame_id": 4, "fn_name": "f", "args": {"day": 0, "last": 1, "mat": [[10, 40, 70], [20, …
+      · structure_read  {"name": "dp", "path": [0, 1], "hit": false}
+      · structure_read  {"name": "dp", "path": [0, 1], "hit": false}
+
+#43   L9   if (day == 0) {
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+
+#44   L10  int best = 0;
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+
+#45   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, best=0
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · var_write       {"name": "best", "old": null, "new": 0}
+
+#46   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=0, best=0
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · var_write       {"name": "t", "old": null, "new": 0}
+
+#47   L12  if (t != last) best = max(best, mat[0][t]);
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=0, best=0
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · structure_read  {"name": "mat", "path": [0, 0], "hit": false}
+
+#48   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=0, best=10
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · var_write       {"name": "best", "old": 0, "new": 10}
+
+#49   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=1, best=10
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · var_write       {"name": "t", "old": 0, "new": 1}
+
+#50   L12  if (t != last) best = max(best, mat[0][t]);
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=1, best=10
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · structure_read  {"name": "mat", "path": [0, 1], "hit": false}
+
+#51   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=1, best=10
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+
+#52   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=2, best=10
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · var_write       {"name": "t", "old": 1, "new": 2}
+
+#53   L12  if (t != last) best = max(best, mat[0][t]);
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=2, best=10
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · structure_read  {"name": "mat", "path": [0, 2], "hit": false}
+
+#54   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=2, best=70
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · var_write       {"name": "best", "old": 10, "new": 70}
+
+#55   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, t=3, best=70
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+      · var_write       {"name": "t", "old": 2, "new": 3}
+
+#56   L13  return dp[day][last] = best;
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, -1, -1, -1], [-1, -1, -1, -1], [-…, best=70
+      dp_2d    dp = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, -1, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, -1, -…)
+
+#57   L13  return dp[day][last] = best;
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, best=70
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · frame_update    {"frame_id": 3, "locals": {"day": 1, "last": 0, "mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], …
+      · frame_update    {"frame_id": 2, "locals": {"day": 2, "last": 3, "mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], …
+      · frame_update    {"frame_id": 1, "locals": {"mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], "n": 3, "dp": [[-1, 7…
+      · structure_write {"name": "dp", "path": [0, 1], "old": -1, "new": 70}
+
+#58   L23  }
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, best=0
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#4(day=0,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · var_write       {"name": "best", "old": 70, "new": 0}
+
+#59   L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, t=1, best=0
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · frame_pop       {"frame_id": 4, "return_value": 70}
+      · return_value    {"value": 70}
+      · structure_read  {"name": "mat", "path": [1, 1], "hit": false}
+
+#60   L19  best = max(best, pts);
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, pts=120, t=1, best=0
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · var_write       {"name": "pts", "old": null, "new": 120}
+
+#61   L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, t=1, best=120
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · var_write       {"name": "best", "old": 0, "new": 120}
+
+#62   L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, t=2, best=120
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · var_write       {"name": "t", "old": 1, "new": 2}
+
+#63   L17  if (t != last) {
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, t=2, best=120
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+
+#64   L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, pts=120, t=2, best=120
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · var_write       {"name": "pts", "old": null, "new": 120}
+      · structure_read  {"name": "mat", "path": [1, 2], "hit": false}
+
+#65   L8   if (dp[day][last] != -1) return dp[day][last];
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · frame_push      {"frame": {"frame_id": 5, "fn_name": "f", "args": {"day": 0, "last": 2, "mat": [[10, 40, 70], [20, …
+      · structure_read  {"name": "dp", "path": [0, 2], "hit": false}
+      · structure_read  {"name": "dp", "path": [0, 2], "hit": false}
+
+#66   L9   if (day == 0) {
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+
+#67   L10  int best = 0;
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+
+#68   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, best=0
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · var_write       {"name": "best", "old": null, "new": 0}
+
+#69   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, t=0, best=0
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · var_write       {"name": "t", "old": null, "new": 0}
+
+#70   L12  if (t != last) best = max(best, mat[0][t]);
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, t=0, best=0
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · structure_read  {"name": "mat", "path": [0, 0], "hit": false}
+
+#71   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, t=0, best=10
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · var_write       {"name": "best", "old": 0, "new": 10}
+
+#72   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, t=1, best=10
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · var_write       {"name": "t", "old": 0, "new": 1}
+
+#73   L12  if (t != last) best = max(best, mat[0][t]);
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, t=1, best=10
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · structure_read  {"name": "mat", "path": [0, 1], "hit": false}
+
+#74   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, t=1, best=40
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · var_write       {"name": "best", "old": 10, "new": 40}
+
+#75   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, t=2, best=40
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · var_write       {"name": "t", "old": 1, "new": 2}
+
+#76   L12  if (t != last) best = max(best, mat[0][t]);
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, t=2, best=40
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · structure_read  {"name": "mat", "path": [0, 2], "hit": false}
+
+#77   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, t=2, best=40
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+
+#78   L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, t=3, best=40
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+      · var_write       {"name": "t", "old": 2, "new": 3}
+
+#79   L13  return dp[day][last] = best;
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, -1, -1], [-1, -1, -1, -1], [-…, best=40
+      dp_2d    dp = [[-1, 70, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, -…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, -…)
+
+#80   L13  return dp[day][last] = best;
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [-1, -1, -1, -1], [-…, best=40
+      dp_2d    dp = [[-1, 70, 40, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · frame_update    {"frame_id": 3, "locals": {"day": 1, "last": 0, "mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], …
+      · frame_update    {"frame_id": 2, "locals": {"day": 2, "last": 3, "mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], …
+      · frame_update    {"frame_id": 1, "locals": {"mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], "n": 3, "dp": [[-1, 7…
+      · structure_write {"name": "dp", "path": [0, 2], "old": -1, "new": 40}
+
+#81   L23  }
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [-1, -1, -1, -1], [-…, best=0
+      dp_2d    dp = [[-1, 70, 40, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#5(day=0,last=2,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "best", "old": 40, "new": 0}
+
+#82   L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [-1, -1, -1, -1], [-…, pts=120, t=2, best=120
+      dp_2d    dp = [[-1, 70, 40, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · frame_pop       {"frame_id": 5, "return_value": 40}
+      · return_value    {"value": 40}
+      · structure_read  {"name": "mat", "path": [1, 2], "hit": false}
+
+#83   L19  best = max(best, pts);
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [-1, -1, -1, -1], [-…, pts=120, t=2, best=120
+      dp_2d    dp = [[-1, 70, 40, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+
+#84   L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [-1, -1, -1, -1], [-…, t=2, best=120
+      dp_2d    dp = [[-1, 70, 40, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+
+#85   L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [-1, -1, -1, -1], [-…, t=3, best=120
+      dp_2d    dp = [[-1, 70, 40, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "t", "old": 2, "new": 3}
+
+#86   L22  return dp[day][last] = best;
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [-1, -1, -1, -1], [-…, best=120
+      dp_2d    dp = [[-1, 70, 40, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+
+#87   L22  return dp[day][last] = best;
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, best=120
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · frame_update    {"frame_id": 2, "locals": {"day": 2, "last": 3, "mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], …
+      · frame_update    {"frame_id": 1, "locals": {"mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], "n": 3, "dp": [[-1, 7…
+      · structure_write {"name": "dp", "path": [1, 0], "old": -1, "new": 120}
+
+#88   L23  }
+      locals  day=1, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, best=120
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#3(day=1,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+
+#89   L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=0, best=0
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · frame_pop       {"frame_id": 3, "return_value": 120}
+      · return_value    {"value": 120}
+      · structure_read  {"name": "mat", "path": [2, 0], "hit": false}
+
+#90   L19  best = max(best, pts);
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, pts=150, t=0, best=0
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "pts", "old": null, "new": 150}
+
+#91   L16  for (int t = 0; t < 3; t++) {
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=0, best=150
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "best", "old": 0, "new": 150}
+
+#92   L16  for (int t = 0; t < 3; t++) {
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=1, best=150
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "t", "old": 0, "new": 1}
+
+#93   L17  if (t != last) {
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=1, best=150
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+
+#94   L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, pts=150, t=1, best=150
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "pts", "old": null, "new": 150}
+      · structure_read  {"name": "mat", "path": [2, 1], "hit": false}
+
+#95   L8   if (dp[day][last] != -1) return dp[day][last];
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · frame_push      {"frame": {"frame_id": 6, "fn_name": "f", "args": {"day": 1, "last": 1, "mat": [[10, 40, 70], [20, …
+      · structure_read  {"name": "dp", "path": [1, 1], "hit": false}
+      · structure_read  {"name": "dp", "path": [1, 1], "hit": false}
+
+#96   L9   if (day == 0) {
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+
+#97   L15  int best = 0;
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+
+#98   L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, best=0
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "best", "old": null, "new": 0}
+
+#99   L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=0, best=0
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "t", "old": null, "new": 0}
+
+#100  L17  if (t != last) {
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=0, best=0
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+
+#101  L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=0, best=0
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · structure_read  {"name": "mat", "path": [1, 0], "hit": false}
+
+#102  L8   if (dp[day][last] != -1) return dp[day][last];
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · frame_push      {"frame": {"frame_id": 7, "fn_name": "f", "args": {"day": 0, "last": 0, "mat": [[10, 40, 70], [20, …
+      · structure_read  {"name": "dp", "path": [0, 0], "hit": false}
+      · structure_read  {"name": "dp", "path": [0, 0], "hit": false}
+
+#103  L9   if (day == 0) {
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+
+#104  L10  int best = 0;
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+
+#105  L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, best=0
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "best", "old": null, "new": 0}
+
+#106  L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=0, best=0
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "t", "old": null, "new": 0}
+
+#107  L12  if (t != last) best = max(best, mat[0][t]);
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=0, best=0
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · structure_read  {"name": "mat", "path": [0, 0], "hit": false}
+
+#108  L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=0, best=0
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+
+#109  L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=1, best=0
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "t", "old": 0, "new": 1}
+
+#110  L12  if (t != last) best = max(best, mat[0][t]);
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=1, best=0
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · structure_read  {"name": "mat", "path": [0, 1], "hit": false}
+
+#111  L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=1, best=40
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "best", "old": 0, "new": 40}
+
+#112  L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=2, best=40
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "t", "old": 1, "new": 2}
+
+#113  L12  if (t != last) best = max(best, mat[0][t]);
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=2, best=40
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · structure_read  {"name": "mat", "path": [0, 2], "hit": false}
+
+#114  L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=2, best=70
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "best", "old": 40, "new": 70}
+
+#115  L11  for (int t = 0; t < 3; t++)
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, t=3, best=70
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+      · var_write       {"name": "t", "old": 2, "new": 3}
+
+#116  L13  return dp[day][last] = best;
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[-1, 70, 40, -1], [120, -1, -1, -1], […, best=70
+      dp_2d    dp = [[-1, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[-1, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[-1, 70, 4…)
+
+#117  L13  return dp[day][last] = best;
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, best=70
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · frame_update    {"frame_id": 6, "locals": {"day": 1, "last": 1, "mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], …
+      · frame_update    {"frame_id": 2, "locals": {"day": 2, "last": 3, "mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], …
+      · frame_update    {"frame_id": 1, "locals": {"mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], "n": 3, "dp": [[70, 7…
+      · structure_write {"name": "dp", "path": [0, 0], "old": -1, "new": 70}
+
+#118  L23  }
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, best=0
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#7(day=0,last=0,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "best", "old": 70, "new": 0}
+
+#119  L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, t=0, best=0
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · frame_pop       {"frame_id": 7, "return_value": 70}
+      · return_value    {"value": 70}
+      · structure_read  {"name": "mat", "path": [1, 0], "hit": false}
+
+#120  L19  best = max(best, pts);
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, pts=90, t=0, best=0
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "pts", "old": null, "new": 90}
+
+#121  L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, t=0, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "best", "old": 0, "new": 90}
+
+#122  L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, t=1, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "t", "old": 0, "new": 1}
+
+#123  L17  if (t != last) {
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, t=1, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#124  L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, t=1, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#125  L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, t=2, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "t", "old": 1, "new": 2}
+
+#126  L17  if (t != last) {
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, t=2, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#127  L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, pts=90, t=2, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "pts", "old": null, "new": 90}
+      · structure_read  {"name": "mat", "path": [1, 2], "hit": false}
+
+#128  L8   if (dp[day][last] != -1) return dp[day][last];
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#8(day=0,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · frame_push      {"frame": {"frame_id": 8, "fn_name": "f", "args": {"day": 0, "last": 2, "mat": [[10, 40, 70], [20, …
+      · structure_read  {"name": "dp", "path": [0, 2], "hit": true}
+      · structure_read  {"name": "dp", "path": [0, 2], "hit": true}
+
+#129  L23  }
+      locals  day=0, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, best=0
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#8(day=0,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "best", "old": null, "new": 0}
+
+#130  L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, pts=90, t=2, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · frame_pop       {"frame_id": 8, "return_value": 40}
+      · return_value    {"value": 40}
+      · structure_read  {"name": "mat", "path": [1, 2], "hit": false}
+
+#131  L19  best = max(best, pts);
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, pts=120, t=2, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "pts", "old": 90, "new": 120}
+
+#132  L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, t=2, best=120
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "best", "old": 90, "new": 120}
+
+#133  L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, t=3, best=120
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "t", "old": 2, "new": 3}
+
+#134  L22  return dp[day][last] = best;
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, -1, -1, -1], […, best=120
+      dp_2d    dp = [[70, 70, 40, -1], [120, -1, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#135  L22  return dp[day][last] = best;
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, best=120
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · frame_update    {"frame_id": 2, "locals": {"day": 2, "last": 3, "mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], …
+      · frame_update    {"frame_id": 1, "locals": {"mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], "n": 3, "dp": [[70, 7…
+      · structure_write {"name": "dp", "path": [1, 1], "old": -1, "new": 120}
+
+#136  L23  }
+      locals  day=1, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, best=120
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#6(day=1,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#137  L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, pts=150, t=1, best=150
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · frame_pop       {"frame_id": 6, "return_value": 120}
+      · return_value    {"value": 120}
+      · structure_read  {"name": "mat", "path": [2, 1], "hit": false}
+
+#138  L19  best = max(best, pts);
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, pts=180, t=1, best=150
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "pts", "old": 150, "new": 180}
+
+#139  L16  for (int t = 0; t < 3; t++) {
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=1, best=180
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "best", "old": 150, "new": 180}
+
+#140  L16  for (int t = 0; t < 3; t++) {
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=2, best=180
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "t", "old": 1, "new": 2}
+
+#141  L17  if (t != last) {
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=2, best=180
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#142  L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, pts=180, t=2, best=180
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "pts", "old": null, "new": 180}
+      · structure_read  {"name": "mat", "path": [2, 2], "hit": false}
+
+#143  L8   if (dp[day][last] != -1) return dp[day][last];
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · frame_push      {"frame": {"frame_id": 9, "fn_name": "f", "args": {"day": 1, "last": 2, "mat": [[10, 40, 70], [20, …
+      · structure_read  {"name": "dp", "path": [1, 2], "hit": false}
+      · structure_read  {"name": "dp", "path": [1, 2], "hit": false}
+
+#144  L9   if (day == 0) {
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#145  L15  int best = 0;
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#146  L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, best=0
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "best", "old": null, "new": 0}
+
+#147  L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=0, best=0
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "t", "old": null, "new": 0}
+
+#148  L17  if (t != last) {
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=0, best=0
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#149  L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=0, best=0
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · structure_read  {"name": "mat", "path": [1, 0], "hit": false}
+
+#150  L8   if (dp[day][last] != -1) return dp[day][last];
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#10(day=0,last=0,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · frame_push      {"frame": {"frame_id": 10, "fn_name": "f", "args": {"day": 0, "last": 0, "mat": [[10, 40, 70], [20,…
+      · structure_read  {"name": "dp", "path": [0, 0], "hit": true}
+      · structure_read  {"name": "dp", "path": [0, 0], "hit": true}
+
+#151  L23  }
+      locals  day=0, last=0, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, best=0
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#10(day=0,last=0,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "best", "old": null, "new": 0}
+
+#152  L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=0, best=0
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · frame_pop       {"frame_id": 10, "return_value": 70}
+      · return_value    {"value": 70}
+      · structure_read  {"name": "mat", "path": [1, 0], "hit": false}
+
+#153  L19  best = max(best, pts);
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, pts=90, t=0, best=0
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "pts", "old": null, "new": 90}
+
+#154  L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=0, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "best", "old": 0, "new": 90}
+
+#155  L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=1, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "t", "old": 0, "new": 1}
+
+#156  L17  if (t != last) {
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=1, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#157  L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, pts=90, t=1, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "pts", "old": null, "new": 90}
+      · structure_read  {"name": "mat", "path": [1, 1], "hit": false}
+
+#158  L8   if (dp[day][last] != -1) return dp[day][last];
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#11(day=0,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · frame_push      {"frame": {"frame_id": 11, "fn_name": "f", "args": {"day": 0, "last": 1, "mat": [[10, 40, 70], [20,…
+      · structure_read  {"name": "dp", "path": [0, 1], "hit": true}
+      · structure_read  {"name": "dp", "path": [0, 1], "hit": true}
+
+#159  L23  }
+      locals  day=0, last=1, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, best=0
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#11(day=0,last=1,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "best", "old": null, "new": 0}
+
+#160  L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, pts=90, t=1, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · frame_pop       {"frame_id": 11, "return_value": 70}
+      · return_value    {"value": 70}
+      · structure_read  {"name": "mat", "path": [1, 1], "hit": false}
+
+#161  L19  best = max(best, pts);
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, pts=120, t=1, best=90
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "pts", "old": 90, "new": 120}
+
+#162  L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=1, best=120
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "best", "old": 90, "new": 120}
+
+#163  L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=2, best=120
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "t", "old": 1, "new": 2}
+
+#164  L17  if (t != last) {
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=2, best=120
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#165  L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=2, best=120
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#166  L16  for (int t = 0; t < 3; t++) {
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, t=3, best=120
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "t", "old": 2, "new": 3}
+
+#167  L22  return dp[day][last] = best;
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, -1, -1], …, best=120
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, -1, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#168  L22  return dp[day][last] = best;
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, 120, -1],…, best=120
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, 120, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · frame_update    {"frame_id": 2, "locals": {"day": 2, "last": 3, "mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], …
+      · frame_update    {"frame_id": 1, "locals": {"mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], "n": 3, "dp": [[70, 7…
+      · structure_write {"name": "dp", "path": [1, 2], "old": -1, "new": 120}
+
+#169  L23  }
+      locals  day=1, last=2, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, 120, -1],…, best=120
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, 120, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…) > f#9(day=1,last=2,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#170  L18  int pts = mat[day][t] + f(day - 1, t, mat, dp);
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, 120, -1],…, pts=180, t=2, best=180
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, 120, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · frame_pop       {"frame_id": 9, "return_value": 120}
+      · return_value    {"value": 120}
+      · structure_read  {"name": "mat", "path": [2, 2], "hit": false}
+
+#171  L19  best = max(best, pts);
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, 120, -1],…, pts=210, t=2, best=180
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, 120, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "pts", "old": 180, "new": 210}
+
+#172  L16  for (int t = 0; t < 3; t++) {
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, 120, -1],…, t=2, best=210
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, 120, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "best", "old": 180, "new": 210}
+
+#173  L16  for (int t = 0; t < 3; t++) {
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, 120, -1],…, t=3, best=210
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, 120, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · var_write       {"name": "t", "old": 2, "new": 3}
+
+#174  L22  return dp[day][last] = best;
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, 120, -1],…, best=210
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, 120, -1], [-1, -1, -1, -1]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#175  L22  return dp[day][last] = best;
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, 120, -1],…, best=210
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, 120, -1], [-1, -1, -1, 210]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+      · frame_update    {"frame_id": 1, "locals": {"mat": [[10, 40, 70], [20, 50, 80], [30, 60, 90]], "n": 3, "dp": [[70, 7…
+      · structure_write {"name": "dp", "path": [2, 3], "old": -1, "new": 210}
+
+#176  L23  }
+      locals  day=2, last=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, dp=[[70, 70, 40, -1], [120, 120, 120, -1],…, best=210
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, 120, -1], [-1, -1, -1, 210]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3) > f#2(day=2,last=3,mat=[[10, 40, 7…,dp=[[70, 70, 4…)
+
+#177  L27  return f(n - 1, 3, mat, dp);
+      locals  mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, n=3, dp=[[70, 70, 40, -1], [120, 120, 120, -1],…
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, 120, -1], [-1, -1, -1, 210]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3)
+      · frame_pop       {"frame_id": 2, "return_value": 210}
+      · return_value    {"value": 210}
+
+#178  L28  }
+      locals  mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, n=3, dp=[[70, 70, 40, -1], [120, 120, 120, -1],…
+      dp_2d    dp = [[70, 70, 40, -1], [120, 120, 120, -1], [-1, -1, -1, 210]]
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3)
+
+#179  L27  return f(n - 1, 3, mat, dp);
+      locals  mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…, n=3
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0() > maximumPoints#1(mat=[[10, 40, 7…,n=3)
+
+#180  L36  cout << maximumPoints(mat, n) << endl;
+      locals  n=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0()
+      stdout  "210"
+      · frame_pop       {"frame_id": 1, "return_value": 210}
+      · return_value    {"value": 210}
+
+#181  L37  return 0;
+      locals  n=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0()
+      stdout  "210\n"
+
+#182  L38  }
+      locals  n=3, mat=[[10, 40, 70], [20, 50, 80], [30, 60, 9…
+      dp_2d    dp = — not in scope —
+      array_2d mat = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]
+      stack   main#0()
+      stdout  "210\n"
